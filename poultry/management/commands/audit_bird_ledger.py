@@ -1,6 +1,5 @@
 from django.core.management.base import BaseCommand
-from django.db.models import Case, F, IntegerField, Sum, When
-
+from poultry.bird_ledger import bird_movement_balance
 from poultry.models import HouseBirdMovement, PoultryBatch
 from sales.models import SaleInvoice, SaleItem
 
@@ -29,15 +28,7 @@ class Command(BaseCommand):
 
         balances = (
             HouseBirdMovement.objects.values("batch_id")
-            .annotate(
-                balance=Sum(
-                    Case(
-                        When(direction=HouseBirdMovement.Direction.IN, then=F("quantity")),
-                        default=-F("quantity"),
-                        output_field=IntegerField(),
-                    )
-                )
-            )
+            .annotate(balance=bird_movement_balance())
             .filter(balance__lt=0)
         )
         self.stdout.write("Negative batch balances:")

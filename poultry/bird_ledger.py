@@ -1,7 +1,8 @@
 from datetime import date
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
-from django.db.models import Case, F, IntegerField, Sum, When
+from django.db.models import BigIntegerField, Case, Sum, When
+from django.db.models.functions import Cast
 
 from .models import (
     ApprovalStatus,
@@ -13,16 +14,20 @@ from .models import (
 )
 
 
-def _movement_total(queryset):
-    return queryset.aggregate(
-        total=Sum(
-            Case(
-                When(direction=HouseBirdMovement.Direction.IN, then=F("quantity")),
-                default=-F("quantity"),
-                output_field=IntegerField(),
-            )
+def bird_movement_balance():
+    # MariaDB stores positive integer fields as unsigned.
+    quantity = Cast("quantity", BigIntegerField())
+    return Sum(
+        Case(
+            When(direction=HouseBirdMovement.Direction.IN, then=quantity),
+            default=-quantity,
+            output_field=BigIntegerField(),
         )
-    )["total"] or 0
+    )
+
+
+def _movement_total(queryset):
+    return queryset.aggregate(total=bird_movement_balance())["total"] or 0
 
 
 def house_bird_count(house, *, as_of=None):
@@ -51,13 +56,7 @@ def house_bird_counts(*, as_of=None):
     if as_of is not None:
         queryset = queryset.filter(occurred_on__lte=as_of)
     rows = queryset.values("house_id").annotate(
-        balance=Sum(
-            Case(
-                When(direction=HouseBirdMovement.Direction.IN, then=F("quantity")),
-                default=-F("quantity"),
-                output_field=IntegerField(),
-            )
-        )
+        balance=bird_movement_balance()
     )
     return {row["house_id"]: int(row["balance"] or 0) for row in rows}
 
