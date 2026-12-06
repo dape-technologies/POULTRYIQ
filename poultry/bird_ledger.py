@@ -1,7 +1,8 @@
 from datetime import date
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
-from django.db.models import Case, F, IntegerField, Sum, When
+from django.db.models import BigIntegerField, Case, F, Sum, When
+from django.db.models.functions import Cast
 
 from .models import (
     ApprovalStatus,
@@ -17,9 +18,10 @@ def _movement_total(queryset):
     return queryset.aggregate(
         total=Sum(
             Case(
-                When(direction=HouseBirdMovement.Direction.IN, then=F("quantity")),
-                default=-F("quantity"),
-                output_field=IntegerField(),
+                # Cast before negating: MariaDB quantities are unsigned.
+                When(direction=HouseBirdMovement.Direction.IN, then=Cast(F("quantity"), BigIntegerField())),
+                default=-Cast(F("quantity"), BigIntegerField()),
+                output_field=BigIntegerField(),
             )
         )
     )["total"] or 0
@@ -53,9 +55,10 @@ def house_bird_counts(*, as_of=None):
     rows = queryset.values("house_id").annotate(
         balance=Sum(
             Case(
-                When(direction=HouseBirdMovement.Direction.IN, then=F("quantity")),
-                default=-F("quantity"),
-                output_field=IntegerField(),
+                # Both CASE branches must produce signed values on MariaDB.
+                When(direction=HouseBirdMovement.Direction.IN, then=Cast(F("quantity"), BigIntegerField())),
+                default=-Cast(F("quantity"), BigIntegerField()),
+                output_field=BigIntegerField(),
             )
         )
     )
