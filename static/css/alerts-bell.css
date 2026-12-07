@@ -108,9 +108,9 @@
     display: none;
     position: fixed;
     top: 68px;
-    right: 20px;
-    width: 340px;
-    max-height: 480px;
+    right: max(1.25rem, env(safe-area-inset-right));
+    width: min(340px, calc(100% - max(1.25rem, env(safe-area-inset-right)) - max(1.25rem, env(safe-area-inset-left))));
+    max-height: min(480px, calc(100dvh - 68px - max(0.75rem, env(safe-area-inset-bottom))));
     background: #ffffff;
     border-radius: 14px;
     box-shadow: 0 8px 32px rgba(15,23,42,0.18);
@@ -175,6 +175,7 @@
 
 .alerts-popup__body {
     overflow-y: auto;
+    overscroll-behavior-y: contain;
     flex: 1;
     padding: 6px 0;
 }
