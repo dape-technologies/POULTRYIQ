@@ -1,0 +1,96 @@
+<div class="manager-page">
+    <header class="manager-page-header">
+        <div><h1>Health records</h1><p>Review flock cases, diagnoses, and treatment progress.</p></div>
+        <div class="manager-inline-actions">
+            <a class="manager-primary" href="{% url 'report_sickness' %}">Record sick bird</a>
+            <a class="manager-secondary" href="{% url 'treatment' %}">Treatment plan</a>
+        </div>
+    </header>
+
+    <form method="get" action="{% url 'view_sickness' %}" class="manager-panel manager-filter-bar" aria-labelledby="manager-health-filters">
+        <h2 id="manager-health-filters">Filters</h2>
+        <div class="manager-filter-grid">
+            {% include "partials/manager_filter_date.html" with name="start" label="Start date" value=selected_start error=filter_errors.start only %}
+            {% include "partials/manager_filter_date.html" with name="end" label="End date" value=selected_end error=filter_errors.end only %}
+            <div class="manager-filter-field">
+                <label for="manager-health-house">House</label>
+                <select id="manager-health-house" name="house" class="form-select">
+                    <option value="">All houses</option>
+                    {% for house in house_choices %}<option value="{{ house.pk }}"{% if selected_house == house.pk|stringformat:"s" %} selected{% endif %}>{{ house.name|default:house.house_code }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="manager-filter-field">
+                <label for="manager-health-action">Immediate action</label>
+                <select id="manager-health-action" name="action" class="form-select">
+                    <option value="">All actions</option>
+                    {% for value, label in action_choices %}<option value="{{ value }}"{% if selected_action == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="manager-filter-field">
+                <label for="manager-health-isolated">Sickbay status</label>
+                <select id="manager-health-isolated" name="isolated" class="form-select">
+                    <option value="">Any status</option>
+                    <option value="yes"{% if selected_isolated == 'yes' %} selected{% endif %}>Moved to sickbay</option>
+                    <option value="no"{% if selected_isolated == 'no' %} selected{% endif %}>Left with flock</option>
+                </select>
+            </div>
+            <div class="manager-filter-field">
+                <label for="manager-health-search">Case, symptoms, or diagnosis</label>
+                <input class="form-control" type="search" id="manager-health-search" name="disease" value="{{ selected_disease }}">
+            </div>
+        </div>
+        {% include "partials/manager_filter_actions.html" with clear_route="view_sickness" only %}
+    </form>
+
+    {% if not filter_errors %}
+    <section class="manager-panel" aria-labelledby="manager-health-summary">
+        <h2 id="manager-health-summary">Case summary</h2>
+        <dl class="manager-metrics manager-workflow-metrics">
+            {% include "partials/manager_metric.html" with label="Cases" value=total_cases only %}
+            {% include "partials/manager_metric.html" with label="Birds affected" value=total_affected only %}
+            {% include "partials/manager_metric.html" with label="Sickbay cases" value=isolated_cases only %}
+            <div class="manager-metric manager-text-metric"><dt>Most common diagnosis</dt><dd>{{ common_disease }}</dd></div>
+        </dl>
+    </section>
+
+    <section class="manager-panel" aria-labelledby="manager-health-register">
+        <h2 id="manager-health-register">Sickness register</h2>
+        {% if reports %}
+        <div class="table-responsive manager-table-scroll" role="region" aria-labelledby="manager-health-register" tabindex="0">
+            <table class="manager-register-table">
+                <thead><tr><th scope="col">Case</th><th scope="col">Date</th><th scope="col">House</th><th scope="col">Birds affected</th><th scope="col">Diagnosis</th><th scope="col">Status</th><th scope="col">Details</th></tr></thead>
+                <tbody>
+                    {% for record in reports %}
+                    <tr>
+                        <th scope="row">{{ record.case_label }}</th>
+                        <td>{{ record.date|date:"j M Y" }}</td>
+                        <td>{{ record.house_label }}</td>
+                        <td class="manager-table-number">{{ record.affected|floatformat:"0g" }}</td>
+                        <td>{{ record.diagnosis_label }}</td>
+                        <td>{% include "partials/manager_health_status.html" with record=record only %}</td>
+                        <td>{% include "partials/manager_health_details.html" with record=record only %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="manager-mobile-records manager-record-list">
+            {% for record in reports %}
+            <article class="manager-record">
+                <div class="manager-record-grid">
+                    <div><h3>{{ record.case_label }}</h3><p>{{ record.date|date:"j M Y" }}</p></div>
+                    <div><span class="manager-field-label">Birds affected</span><strong>{{ record.affected|floatformat:"0g" }}</strong></div>
+                    <div><span class="manager-field-label">House</span><strong>{{ record.house_label }}</strong></div>
+                    <div><span class="manager-field-label">Case status</span>{% include "partials/manager_health_status.html" with record=record only %}</div>
+                </div>
+                {% include "partials/manager_health_details.html" with record=record only %}
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+            {% include "partials/manager_empty.html" with title="No sickness records found" description="Try changing or clearing the filters." only %}
+        {% endif %}
+        {% include "partials/pagination.html" %}
+    </section>
+    {% endif %}
+</div>

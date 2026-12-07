@@ -1549,13 +1549,15 @@ def login_view(request):
             return render(request, "login.html")
         return redirect(redirect_target)
     
+    context = {}
     if request.method == 'POST':
         username = request.POST.get('username', '').strip()
         password = request.POST.get('password', '')
+        context['login_username'] = username
         
         if not username or not password:
             messages.error(request, 'Please provide both username and password.')
-            return render(request, 'login.html')
+            return render(request, 'login.html', context)
         
         user = authenticate(request, username=username, password=password)
         
@@ -1563,11 +1565,11 @@ def login_view(request):
             if user.is_active:
                 if user.is_locked:
                     messages.error(request, 'Your account has been locked. Please contact administrator.')
-                    return render(request, 'login.html')
+                    return render(request, 'login.html', context)
 
                 if not user.role:
                     messages.error(request, 'Your account has no assigned role. Please contact administrator.')
-                    return render(request, 'login.html')
+                    return render(request, 'login.html', context)
                 
                 login(request, user)
                 messages.success(request, f'Welcome back, {user.first_name or user.username}!')
@@ -1577,7 +1579,7 @@ def login_view(request):
         else:
             messages.error(request, 'Invalid username or password.')
     
-    return render(request, 'login.html')
+    return render(request, 'login.html', context)
 
 
 def signup_view(request):

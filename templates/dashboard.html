@@ -1,472 +1,87 @@
 {% extends 'base.html' %}
+{% load static %}
+{% block title %}Manager Dashboard | PoultryIQ{% endblock %}
 {% block content %}
-
-<div class="container-fluid">
-
-    <div class="page-header-row mb-4">
+<div class="manager-dashboard tw:mx-auto tw:grid tw:max-w-7xl tw:gap-6">
+    <header class="manager-dashboard-header">
         <div>
-            <h2 class="mb-1">
-                <i class="bi bi-speedometer2 me-2"></i>Manager Dashboard
-            </h2>
-            <small class="text-muted">{{ today|date:"l, F j, Y" }}</small>
+            <h1>Manager Dashboard</h1>
+            <time datetime="{{ today|date:'Y-m-d' }}">{{ today|date:"l, j F Y" }}</time>
+            <a class="manager-text-link" href="{% url 'orderview' %}">View orders <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
         </div>
-        <a href="{% url 'orderview' %}" class="btn btn-primary">
-            <i class="bi bi-box-seam me-2"></i>View Available Orders
-        </a>
+        <img class="manager-farm-art" src="{% static 'images/manager-poultry-house.webp' %}" width="224" height="112" alt="">
+    </header>
+
+    <section class="manager-panel" aria-labelledby="manager-attention">
+        <h2 id="manager-attention">Needs attention</h2>
+        {% if pending_approvals or low_stock_items or deaths_today or pending_orders %}
+            <ul class="manager-attention-list">
+                {% if pending_approvals %}
+                    {% include "partials/manager_attention.html" with destination="supapproval" icon="clipboard-check" label="Submissions to review" count=pending_approvals tone="watch" only %}
+                {% endif %}
+                {% if low_stock_items %}
+                    {% include "partials/manager_attention.html" with destination="inventory_management" icon="boxes" label="Low-stock items" count=low_stock_items tone="watch" only %}
+                {% endif %}
+                {% if deaths_today %}
+                    {% include "partials/manager_attention.html" with destination="supdash" fragment="#house-flocks-title" icon="heart-pulse" label="Deaths recorded today" count=deaths_today tone="urgent" only %}
+                {% endif %}
+                {% if pending_orders %}
+                    {% include "partials/manager_attention.html" with destination="orderview" icon="truck" label="Orders awaiting delivery" count=pending_orders only %}
+                {% endif %}
+            </ul>
+        {% else %}
+            {% include "partials/manager_empty.html" with title="Nothing to review here" compact=True only %}
+        {% endif %}
+    </section>
+
+    <section class="manager-panel" aria-labelledby="manager-snapshot">
+        <h2 id="manager-snapshot">Today at a glance</h2>
+        <dl class="manager-metrics tw:grid tw:grid-cols-2 tw:lg:grid-cols-4">
+            {% include "partials/manager_metric.html" with label="Eggs collected" value=eggs_today note="Approved today" only %}
+            {% include "partials/manager_metric.html" with label="Feed used" value=feed_used_today unit="kg" note="Approved today" only %}
+            {% include "partials/manager_metric.html" with label="Live birds" value=total_birds note="In active batches" only %}
+            {% include "partials/manager_metric.html" with label="Feed stock" value=feed_stock unit="kg" note="Current inventory" only %}
+        </dl>
+    </section>
+
+    {% include "partials/manager_egg_chart.html" %}
+
+    <div class="manager-details tw:grid tw:gap-4 tw:lg:grid-cols-3">
+        <section class="manager-panel" aria-labelledby="manager-production">
+            <h2 id="manager-production">Production</h2>
+            <dl class="manager-summary">
+                <div><dt><a href="{% url 'birds' %}">Active batches</a></dt><dd>{{ active_batches_count|floatformat:"0g" }}</dd></div>
+                <div><dt><a href="{% url 'birds' %}">Active houses</a></dt><dd>{{ active_houses_count|floatformat:"0g" }}</dd></div>
+                <div><dt><a href="{% url 'eggrec' %}">Egg stock</a></dt><dd>{{ eggs_in_stock_display }}</dd></div>
+                <div><dt><a href="{% url 'supdash' %}">Cleaning records today</a></dt><dd>{{ houses_cleaned_today|floatformat:"0g" }}</dd></div>
+            </dl>
+            <a class="manager-text-link" href="{% url 'feedrec' %}">Feed records <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </section>
+        <section class="manager-panel" aria-labelledby="manager-health">
+            <h2 id="manager-health">Flock health</h2>
+            <dl class="manager-summary">
+                <div><dt><a href="{% url 'view_sickness' %}">Sickbay cases</a></dt><dd>{{ sickbay_cases|floatformat:"0g" }}</dd></div>
+                <div><dt><a href="{% url 'treatment' %}">Pending treatment doses</a></dt><dd>{{ pending_treatment_doses|floatformat:"0g" }}</dd></div>
+                <div><dt><a href="{% url 'vaccine_report' %}">Scheduled vaccinations</a></dt><dd>{{ pending_vaccinations|floatformat:"0g" }}</dd></div>
+            </dl>
+            <a class="manager-text-link" href="{% url 'view_sickness' %}">Health records <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </section>
+        <section class="manager-panel" aria-labelledby="manager-business">
+            <h2 id="manager-business">Business operations</h2>
+            <dl class="manager-summary">
+                <div><dt><a href="{% url 'receivables' %}">Outstanding receivables</a></dt><dd>{{ outstanding_balance|floatformat:"0g" }} UGX</dd></div>
+                <div><dt><a href="{% url 'expenses' %}">Expenses today</a></dt><dd>{{ today_expenses|floatformat:"0g" }} UGX</dd></div>
+                <div><dt><a href="{% url 'salaries' %}">Pending salaries</a></dt><dd>{{ pending_salaries|floatformat:"0g" }}</dd></div>
+            </dl>
+            <div class="tw:flex tw:flex-wrap tw:gap-x-4">
+                <a class="manager-text-link" href="{% url 'expense_form' %}">Record expense</a>
+                <a class="manager-text-link" href="{% url 'chart_of_accounts' %}">View P&amp;L <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            </div>
+        </section>
     </div>
-
-   
-
-    {% if pending_approvals > 0 %}
-    <div class="alert alert-warning border-0 rounded-3 d-flex align-items-center gap-3 mb-4">
-        <i class="bi bi-clipboard-check fs-3"></i>
-        <div>
-            <div class="fw-bold">{{ pending_approvals }} worker submission{{ pending_approvals|pluralize }} awaiting review</div>
-            <small class="text-muted">Includes egg, feed, cleaning, and mortality records from supervisors' workflow.</small>
-        </div>
-       
-    </div>
-    {% endif %}
-
-  
-
-    <div class="row g-4 mb-4">
-
-        <div class="col-sm-6 col-xl-3">
-            <div class="card dashboard-card h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <h6>Total Birds</h6>
-                            <h3>{{ total_birds|default:"0" }}</h3>
-                        </div>
-                        <div class="text-primary fs-3">
-                            <i class="bi bi-feather"></i>
-                        </div>
-                    </div>
-                    <small class="text-muted">Live birds in active batches</small>
-                    <div class="mt-3">
-                        <a href="{% url 'birds' %}" class="btn btn-sm btn-light">
-                            <i class="bi bi-eye me-1"></i>Open Birds
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-sm-6 col-xl-3">
-            <div class="card dashboard-card h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <h6>Active Batches</h6>
-                            <h3>{{ active_batches_count|default:"0" }}</h3>
-                        </div>
-                        <div class="text-info fs-3">
-                            <i class="bi bi-collection"></i>
-                        </div>
-                    </div>
-                    <small class="text-muted">Current production groups</small>
-                    <div class="mt-3">
-                        <a href="{% url 'birds' %}" class="btn btn-sm btn-light">
-                            <i class="bi bi-collection me-1"></i>Open Batches
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-sm-6 col-xl-3">
-            <div class="card dashboard-card h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <h6>Active Houses</h6>
-                            <h3>{{ active_houses_count|default:"0" }}</h3>
-                        </div>
-                        <div class="text-success fs-3">
-                            <i class="bi bi-house-door"></i>
-                        </div>
-                    </div>
-                    <small class="text-muted">Operational poultry houses</small>
-                    <div class="mt-3">
-                        <a href="{% url 'birds' %}" class="btn btn-sm btn-light">
-                            <i class="bi bi-house-door me-1"></i>Open Houses
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-sm-6 col-xl-3">
-            <div class="card dashboard-card h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <h6>Eggs Today</h6>
-                            <h3>{{ eggs_today|default:"0" }}</h3>
-                        </div>
-                        <div class="text-warning fs-3">
-                            <i class="bi bi-basket"></i>
-                        </div>
-                    </div>
-                    <small class="text-muted">Approved collections today</small>
-                    <div class="mt-3">
-                        <a href="{% url 'eggrec' %}" class="btn btn-sm btn-light">
-                            <i class="bi bi-basket me-1"></i>Open Eggs
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-    </div>
-
-    <div class="row g-4 mb-4">
-
-        <div class="col-sm-6 col-xl-3">
-            <div class="card dashboard-card h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <h6>Egg Stock</h6>
-                            <h3>{{ eggs_in_stock_display|default:"0 trays" }}</h3>
-                        </div>
-                        <div class="text-success fs-3">
-                            <i class="bi bi-egg"></i>
-                        </div>
-                    </div>
-                    <small class="text-muted">Available for sale</small>
-                    <div class="mt-3">
-                        <a href="{% url 'eggrec' %}" class="btn btn-sm btn-light">
-                            <i class="bi bi-egg me-1"></i>Open Stock
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-sm-6 col-xl-3">
-            <div class="card dashboard-card h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <h6>Feed Used Today</h6>
-                            <h3>{{ feed_used_today|floatformat:0 }} kg</h3>
-                        </div>
-                        <div class="text-info fs-3">
-                            <i class="bi bi-bag-check"></i>
-                        </div>
-                    </div>
-                    <small class="text-muted">Approved feed records</small>
-                    <div class="mt-3">
-                        <a href="{% url 'feedrec' %}" class="btn btn-sm btn-light">
-                            <i class="bi bi-bag-check me-1"></i>Open Feed
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-sm-6 col-xl-3">
-            <div class="card dashboard-card h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <h6>Feed Stock</h6>
-                            <h3>{{ feed_stock|floatformat:0 }} kg</h3>
-                        </div>
-                        <div class="text-primary fs-3">
-                            <i class="bi bi-box-seam"></i>
-                        </div>
-                    </div>
-                    <small class="text-muted">Inventory feed balance</small>
-                    <div class="mt-3">
-                        <a href="{% url 'inventory_management' %}" class="btn btn-sm btn-light">
-                            <i class="bi bi-box-seam me-1"></i>Open Inventory
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-sm-6 col-xl-3">
-            <div class="card dashboard-card h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <h6>Low Stock Items</h6>
-                            <h3>{{ low_stock_items|default:"0" }}</h3>
-                        </div>
-                        <div class="text-danger fs-3">
-                            <i class="bi bi-exclamation-circle"></i>
-                        </div>
-                    </div>
-                    <small class="text-muted">Items with reorder rules</small>
-                    <div class="mt-3">
-                        <a href="{% url 'inventory_management' %}" class="btn btn-sm btn-light">
-                            <i class="bi bi-exclamation-circle me-1"></i>Open Items
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-    </div>
-
-    <div class="row g-4 mb-4">
-
-        <div class="col-sm-6 col-xl-3">
-            <div class="card dashboard-card h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <h6>Deaths Today</h6>
-                            <h3>{{ deaths_today|default:"0" }}</h3>
-                        </div>
-                        <div class="text-danger fs-3">
-                            <i class="bi bi-heartbreak"></i>
-                        </div>
-                    </div>
-                    <small class="text-muted">Approved mortality records</small>
-                    <div class="mt-3">
-                        <a href="{% url 'view_sickness' %}" class="btn btn-sm btn-light">
-                            <i class="bi bi-heartbreak me-1"></i>Open Health
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-sm-6 col-xl-3">
-            <div class="card dashboard-card h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <h6>Sickbay Cases</h6>
-                            <h3>{{ sickbay_cases|default:"0" }}</h3>
-                        </div>
-                        <div class="text-danger fs-3">
-                            <i class="bi bi-heart-pulse"></i>
-                        </div>
-                    </div>
-                    <small class="text-muted">Current isolation cases</small>
-                    <div class="mt-3">
-                        <a href="{% url 'view_sickness' %}" class="btn btn-sm btn-light">
-                            <i class="bi bi-heart-pulse me-1"></i>Open Sickbay
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-sm-6 col-xl-3">
-            <div class="card dashboard-card h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <h6>Pending Doses</h6>
-                            <h3>{{ pending_treatment_doses|default:"0" }}</h3>
-                        </div>
-                        <div class="text-info fs-3">
-                            <i class="bi bi-capsule-pill"></i>
-                        </div>
-                    </div>
-                    <small class="text-muted">Treatment items not yet given</small>
-                    <div class="mt-3">
-                        <a href="{% url 'treatment' %}" class="btn btn-sm btn-light">
-                            <i class="bi bi-capsule-pill me-1"></i>Open Treatments
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-sm-6 col-xl-3">
-            <div class="card dashboard-card h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <h6>Pending Vaccinations</h6>
-                            <h3>{{ pending_vaccinations|default:"0" }}</h3>
-                        </div>
-                        <div class="text-success fs-3">
-                            <i class="bi bi-shield-plus"></i>
-                        </div>
-                    </div>
-                    <small class="text-muted">Scheduled vaccinations</small>
-                    <div class="mt-3">
-                        <a href="{% url 'vaccine_report' %}" class="btn btn-sm btn-light">
-                            <i class="bi bi-shield-plus me-1"></i>Open Vaccines
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-    </div>
-
-    <div class="row g-4">
-
-        <div class="col-sm-6 col-xl-3">
-            <div class="card dashboard-card h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <h6>Cleaned Today</h6>
-                            <h3>{{ houses_cleaned_today|default:"0" }}</h3>
-                        </div>
-                        <div class="text-success fs-3">
-                            <i class="bi bi-broom"></i>
-                        </div>
-                    </div>
-                    <small class="text-muted">Approved cleaning records</small>
-                    <div class="mt-3">
-                        <a href="{% url 'supdash' %}" class="btn btn-sm btn-light">
-                            <i class="bi bi-broom me-1"></i>View Operations
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-sm-6 col-xl-3">
-            <div class="card dashboard-card h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <h6>Pending Approvals</h6>
-                            <h3>{{ pending_approvals|default:"0" }}</h3>
-                        </div>
-                        <div class="text-warning fs-3">
-                            <i class="bi bi-clipboard-check"></i>
-                        </div>
-                    </div>
-                    <small class="text-muted">Worker submissions to review</small>
-                    <div class="mt-3">
-                        <a href="{% url 'supapproval' %}" class="btn btn-sm btn-light">
-                            <i class="bi bi-clipboard-check me-1"></i>Open Approvals
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-sm-6 col-xl-3">
-            <div class="card dashboard-card h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <h6>Pending Orders</h6>
-                            <h3>{{ pending_orders|default:"0" }}</h3>
-                        </div>
-                        <div class="text-primary fs-3">
-                            <i class="bi bi-truck"></i>
-                        </div>
-                    </div>
-                    <small class="text-muted">Orders awaiting delivery</small>
-                    <div class="mt-3">
-                        <a href="{% url 'orderview' %}" class="btn btn-sm btn-light">
-                            <i class="bi bi-eye me-1"></i>Open Orders
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-sm-6 col-xl-3">
-            <div class="card dashboard-card h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <h6>Customer Balance</h6>
-                            <h3>{{ outstanding_balance|floatformat:0 }} UGX</h3>
-                        </div>
-                        <div class="text-danger fs-3">
-                            <i class="bi bi-wallet2"></i>
-                        </div>
-                    </div>
-                    <small class="text-muted">Outstanding receivables</small>
-                    <div class="mt-3">
-                        <a href="{% url 'orderview' %}" class="btn btn-sm btn-light">
-                            <i class="bi bi-wallet2 me-1"></i>Open Balances
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-sm-6 col-xl-3">
-            <div class="card dashboard-card h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <h6>Expenses Today</h6>
-                            <h3>{{ today_expenses|floatformat:0 }} UGX</h3>
-                        </div>
-                        <div class="text-danger fs-3">
-                            <i class="bi bi-cash-coin"></i>
-                        </div>
-                    </div>
-                    <small class="text-muted">Recorded farm spending</small>
-                    <div class="mt-3 d-flex flex-wrap gap-2">
-                        <a href="{% url 'expense_form' %}" class="btn btn-sm btn-light">
-                            <i class="bi bi-plus-circle me-1"></i>Record Expense
-                        </a>
-                        <a href="{% url 'expenses' %}" class="btn btn-sm btn-outline-light">
-                            <i class="bi bi-list-check me-1"></i>View List
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-sm-6 col-xl-3">
-            <div class="card dashboard-card h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <h6>Pending Salaries</h6>
-                            <h3>{{ pending_salaries|default:"0" }}</h3>
-                        </div>
-                        <div class="text-info fs-3">
-                            <i class="bi bi-people"></i>
-                        </div>
-                    </div>
-                    <small class="text-muted">Salary payments awaiting completion</small>
-                    <div class="mt-3">
-                        <a href="{% url 'salaries' %}" class="btn btn-sm btn-light">
-                            <i class="bi bi-people me-1"></i>Open Salaries
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-sm-6 col-xl-3">
-            <div class="card dashboard-card h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <h6>Chart of Accounts</h6>
-                            <h6 class="text-muted small">P&L Report</h6>
-                        </div>
-                        <div class="text-success fs-3">
-                            <i class="bi bi-graph-up"></i>
-                        </div>
-                    </div>
-                    <small class="text-muted">View financial statements</small>
-                    <div class="mt-3">
-                        <a href="{% url 'chart_of_accounts' %}" class="btn btn-sm btn-light">
-                            <i class="bi bi-graph-up me-1"></i>View P&L
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-    </div>
-
 </div>
+{% endblock %}
 
+{% block extra_js %}
+<script src="{% static 'js/manager-egg-chart.js' %}" defer></script>
 {% endblock %}

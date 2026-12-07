@@ -1,0 +1,37 @@
+<div class="manager-page">
+    {% url 'managerdash' as dashboard_url %}
+    {% include "partials/manager_page_header.html" with title="Approvals" description="Review worker submissions by record type." action_label="Manager dashboard" action_url=dashboard_url only %}
+    <nav class="manager-segments" aria-label="Submission types">
+        <a href="?tab=eggs"{% if tab == 'eggs' %} aria-current="page"{% endif %}>Eggs <span>{{ pending_eggs_count }}</span></a>
+        <a href="?tab=feed"{% if tab == 'feed' %} aria-current="page"{% endif %}>Feed <span>{{ pending_feed_count }}</span></a>
+        <a href="?tab=cleaning"{% if tab == 'cleaning' %} aria-current="page"{% endif %}>Cleaning <span>{{ pending_cleaning_count }}</span></a>
+        <a href="?tab=mortality"{% if tab == 'mortality' %} aria-current="page"{% endif %}>Mortality <span>{{ pending_mortality_count }}</span></a>
+    </nav>
+    <section class="manager-panel" aria-labelledby="manager-submissions">
+        <div class="manager-section-heading">
+            <h2 id="manager-submissions">Pending submissions</h2>
+            {% if assigned_houses_count %}
+            <details class="manager-disclosure manager-houses">
+                <summary>{{ assigned_houses_count }} house{{ assigned_houses_count|pluralize }}</summary>
+                <ul>
+                    {% for house in assigned_houses %}<li>{{ house.name|default:house.house_code }}</li>{% endfor %}
+                </ul>
+            </details>
+            {% endif %}
+        </div>
+        <div class="manager-record-list">
+            {% if tab == 'eggs' %}
+                {% include "partials/manager_approval_records.html" with records=pending_eggs kind="eggs" route="sup_approve_eggs" only %}
+            {% elif tab == 'feed' %}
+                {% include "partials/manager_approval_records.html" with records=pending_feed kind="feed" route="sup_approve_feed" only %}
+            {% elif tab == 'cleaning' %}
+                {% include "partials/manager_approval_records.html" with records=pending_cleaning kind="cleaning" route="sup_approve_cleaning" only %}
+            {% elif tab == 'mortality' %}
+                {% include "partials/manager_approval_records.html" with records=pending_mortality kind="mortality" route="sup_approve_mortality" only %}
+            {% else %}
+                {% include "partials/manager_empty.html" with title="Choose a submission type" only %}
+            {% endif %}
+        </div>
+    </section>
+    {% include "partials/pagination.html" %}
+</div>

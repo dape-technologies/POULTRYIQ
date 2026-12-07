@@ -1,0 +1,5 @@
+<div class="manager-filter-field">
+    <label for="manager-filter-{{ name }}">{{ label }}</label>
+    <input class="form-control" id="manager-filter-{{ name }}" type="date" name="{{ name }}" value="{{ value }}"{% if error %} aria-invalid="true" aria-describedby="manager-filter-{{ name }}-error"{% endif %}>
+    {% if error %}<p class="manager-filter-error" id="manager-filter-{{ name }}-error" role="alert">{{ error }}</p>{% endif %}
+</div>

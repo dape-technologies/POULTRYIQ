@@ -446,6 +446,8 @@ def vaccination(request):
                         scheduled_for = datetime.fromisoformat(f"{scheduled_date_raw}T00:00:00")
                 except ValueError:
                     errors.append("Please provide a valid scheduled date/time.")
+            else:
+                errors.append("Please choose a scheduled date.")
 
             frequency_days = None
             if frequency_days_raw:
@@ -786,10 +788,25 @@ def view_sickness_reports(request):
     action = request.GET.get("action", "").strip()
     isolated = request.GET.get("isolated", "").strip()
 
-    if start_date:
-        reports = reports.filter(date__gte=start_date)
-    if end_date:
-        reports = reports.filter(date__lte=end_date)
+    filter_errors = {}
+    bounds = {}
+    for field, value in (("start", start_date), ("end", end_date)):
+        if not value:
+            continue
+        try:
+            bounds[field] = date.fromisoformat(value)
+        except ValueError:
+            filter_errors[field] = "Enter a valid date."
+    if "start" in bounds and "end" in bounds and bounds["start"] > bounds["end"]:
+        filter_errors["end"] = "End date must be on or after the start date."
+
+    if request.user.is_manager and filter_errors:
+        reports = reports.none()
+    else:
+        if "start" in bounds:
+            reports = reports.filter(date__gte=bounds["start"])
+        if "end" in bounds:
+            reports = reports.filter(date__lte=bounds["end"])
     if house_id:
         reports = reports.filter(house_ref_id=house_id)
     if disease:
@@ -845,6 +862,7 @@ def view_sickness_reports(request):
             "common_disease": common_disease,
             "selected_start": start_date,
             "selected_end": end_date,
+            "filter_errors": filter_errors,
             "selected_house": house_id,
             "selected_disease": disease,
             "selected_action": action,

@@ -1,0 +1,8 @@
+<li>
+    <a class="manager-attention-link" href="{% url destination %}{{ fragment|default:'' }}">
+        <span class="manager-attention-icon{% if tone %} manager-tone-{{ tone }}{% endif %}"><i class="bi bi-{{ icon }}" aria-hidden="true"></i></span>
+        <span>{{ label }}</span>
+        <strong>{{ count|floatformat:"0g" }}</strong>
+        <i class="bi bi-chevron-right" aria-hidden="true"></i>
+    </a>
+</li>

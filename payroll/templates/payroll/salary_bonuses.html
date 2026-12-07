@@ -1,25 +1,25 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="container-fluid">
+<div class="{% if request.user.is_manager %}manager-page manager-workflow-page{% else %}container-fluid{% endif %}">
     <div class="page-header-row mb-4 d-flex justify-content-between  flex-wrap gap-2">
         <div>
-            <h2 class="mb-1"><i class="bi bi-gift me-2"></i>Salary Bonuses</h2>
+            {% if request.user.is_manager %} <h1>{% else %}<h2 class="mb-1">{% endif %}{% if not request.user.is_manager %}<i class="bi bi-gift me-2"></i>{% endif %}Salary Bonuses{% if request.user.is_manager %}</h1>{% else %}</h2>{% endif %}
             <small class="text-muted">Create manager-named bonuses for payroll</small>
         </div>
         <div class="d-flex gap-2 flex-wrap">
-            <a class="btn btn-outline-primary" href="{% url 'pending_salaries' current_period_month %}">
+            <a class="{% if request.user.is_manager %}manager-secondary{% else %}btn btn-outline-primary{% endif %}" href="{% url 'pending_salaries' current_period_month %}">
                 <i class="bi bi-wallet2 me-1"></i>Pending Salaries
             </a>
-            <a class="btn btn-outline-secondary" href="{% url 'salary_history' %}">
+            <a class="{% if request.user.is_manager %}manager-secondary{% else %}btn btn-outline-secondary{% endif %}" href="{% url 'salary_history' %}">
                 <i class="bi bi-clock-history me-1"></i>History
             </a>
-            <a class="btn btn-outline-secondary" href="{% url 'hourly_wages' %}">
+            <a class="{% if request.user.is_manager %}manager-secondary{% else %}btn btn-outline-secondary{% endif %}" href="{% url 'hourly_wages' %}">
                 <i class="bi bi-stopwatch me-1"></i>Hourly Wages
             </a>
         </div>
     </div>
 
-    {% if messages %}
+    {% if messages and not request.user.is_manager %}
         {% for message in messages %}
             <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
                 {{ message }}
@@ -30,32 +30,32 @@
 
     <div class="row g-4">
         <div class="col-12">
-            <div class="card">
-                <div class="card-body">
-                    <h5 class="card-title">Grant Bonus</h5>
-                    <form method="POST">
+            <div class="{% if request.user.is_manager %}manager-panel{% else %}card{% endif %}">
+                <div class="{% if request.user.is_manager %}manager-panel-body{% else %}card-body{% endif %}">
+                    <h5 class="{% if request.user.is_manager %}manager-panel-title{% else %}card-title{% endif %}">Grant Bonus</h5>
+                    <form method="POST"{% if request.user.is_manager %} class="manager-form"{% endif %}>
                         {% csrf_token %}
                         <div class="row g-3">
                             <div class="col-lg-4">
-                                <label class="form-label">Bonus Name</label>
-                                <input type="text" name="bonus_name" class="form-control" maxlength="120" required>
+                                <label class="form-label" for="salary-bonuses-field-1">Bonus Name</label>
+                                <input id="salary-bonuses-field-1" type="text" name="bonus_name" class="form-control" maxlength="120" required>
                             </div>
                             <div class="col-md-4 col-lg-2">
-                                <label class="form-label">Month</label>
-                                <input type="month" name="bonus_month" class="form-control" value="{{ current_period_month }}" required>
+                                <label class="form-label" for="salary-bonuses-field-2">Month</label>
+                                <input id="salary-bonuses-field-2" type="month" name="bonus_month" class="form-control" value="{{ current_period_month }}" required>
                             </div>
                             <div class="col-md-4 col-lg-2">
-                                <label class="form-label">Amount</label>
-                                <input type="number" name="bonus_amount" class="form-control" min="0.01" step="0.01" required>
+                                <label class="form-label" for="salary-bonuses-field-3">Amount</label>
+                                <input id="salary-bonuses-field-3" type="number" name="bonus_amount" class="form-control" min="0.01" step="0.01" required>
                             </div>
                             <div class="col-lg-4">
-                                <label class="form-label">Notes</label>
-                                <textarea name="bonus_reason" class="form-control" rows="1"></textarea>
+                                <label class="form-label" for="salary-bonuses-field-4">Notes</label>
+                                <textarea id="salary-bonuses-field-4" name="bonus_reason" class="form-control" rows="1"></textarea>
                             </div>
                         </div>
 
                         <div class="mt-3">
-                            <label class="form-label">Employees</label>
+                            <label class="form-label" for="employee-bonus-search">Employees</label>
                             <input type="search" id="employee-bonus-search" class="form-control mb-2" placeholder="Search employees">
                             <div class="border rounded p-2" style="max-height: 280px; overflow-y: auto;">
                                 {% for employee in employees %}
@@ -70,7 +70,7 @@
                                 {% endfor %}
                             </div>
                         </div>
-                        <button type="submit" class="btn btn-primary w-100 mt-3">
+                        <button type="submit" class="{% if request.user.is_manager %}manager-primary w-100 mt-3{% else %}btn btn-primary w-100 mt-3{% endif %}">
                             <i class="bi bi-gift me-1"></i>Grant Bonus
                         </button>
                     </form>
@@ -78,35 +78,36 @@
             </div>
         </div>
         <div class="col-12">
-            <div class="card">
-                <div class="table-responsive">
-                    <table class="table table-hover mb-0">
-                        <thead>
-                            <tr>
-                                <th>Employee</th>
-                                <th>Month</th>
-                                <th>Name</th>
-                                <th>Amount</th>
-                                <th>Granted By</th>
+            <div class="{% if request.user.is_manager %}manager-panel{% else %}card{% endif %}">
+                <div class="{% if request.user.is_manager %}table-responsive manager-register-region{% else %}table-responsive{% endif %}"{% if request.user.is_manager %} tabindex="0" role="region" aria-label="Bonus register"{% endif %}>
+                    <table class="{% if request.user.is_manager %}manager-register-table manager-responsive-register{% else %}table table-hover mb-0{% endif %}" role="table">{% if request.user.is_manager %}
+                    <caption class="visually-hidden">Bonus register</caption>{% endif %}
+                        <thead role="rowgroup">
+                            <tr role="row">
+                                <th scope="col" role="columnheader">Employee</th>
+                                <th scope="col" role="columnheader">Month</th>
+                                <th scope="col" role="columnheader">Name</th>
+                                <th scope="col" role="columnheader">Amount</th>
+                                <th scope="col" role="columnheader">Granted By</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody role="rowgroup">
                             {% for bonus in bonuses %}
-                                <tr>
-                                    <td>{{ bonus.employee.get_full_name|default:bonus.employee.username }}</td>
-                                    <td>{{ bonus.period_month }}</td>
-                                    <td>
+                                <tr role="row">
+                                    <td role="cell" class="manager-register-identity">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Employee</span>{% endif %}{{ bonus.employee.get_full_name|default:bonus.employee.username }}</td>
+                                    <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Month</span>{% endif %}{{ bonus.period_month }}</td>
+                                    <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Name</span>{% endif %}
                                         {{ bonus.bonus_name }}
                                         {% if bonus.reason %}
                                             <div class="small text-muted">{{ bonus.reason }}</div>
                                         {% endif %}
                                     </td>
-                                    <td>{{ bonus.amount|floatformat:0 }}</td>
-                                    <td>{{ bonus.granted_by.username }}</td>
+                                    <td role="cell" class="manager-register-number">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Amount</span>{% endif %}{{ bonus.amount|floatformat:0 }}</td>
+                                    <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Granted By</span>{% endif %}{{ bonus.granted_by.username }}</td>
                                 </tr>
                             {% empty %}
-                                <tr>
-                                    <td colspan="5" class="text-center text-muted">No bonuses yet</td>
+                                <tr role="row">
+                                    <td role="cell" colspan="5" class="text-center text-muted">{% if request.user.is_manager %}{% include "partials/manager_empty.html" with title="No bonuses yet" compact=True only %}{% endif %}{% if not request.user.is_manager %}No bonuses yet{% endif %}</td>
                                 </tr>
                             {% endfor %}
                         </tbody>

@@ -2,30 +2,30 @@
 {% load static %}
 
 {% block content %}
-<div class="container-fluid">
+<div class="{% if request.user.is_manager %}manager-page manager-workflow-page{% else %}container-fluid{% endif %}">
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-        <h3><i class="bi bi-people-fill me-2"></i>User Management</h3>
+        {% if request.user.is_manager %} <h1>{% else %}<h3>{% endif %}{% if not request.user.is_manager %}<i class="bi bi-people-fill me-2"></i>{% endif %}User Management{% if request.user.is_manager %}</h1>{% else %}</h3>{% endif %}
         <div class="btn-group" role="group">
-            <a href="{% url 'add_user' %}" class="btn btn-primary">
+            <a href="{% url 'add_user' %}" class="{% if request.user.is_manager %}manager-primary{% else %}btn btn-primary{% endif %}">
                 <i class="bi bi-person-plus me-2"></i>Add User
             </a>
            
         </div>
     </div>
 
-    <form method="get" class="card mb-3">
-        <div class="card-body">
+    <form method="get" class="{% if request.user.is_manager %}manager-form {% endif %} {% if request.user.is_manager %}manager-panel mb-3{% else %}card mb-3{% endif %}">
+        <div class="{% if request.user.is_manager %}manager-panel-body{% else %}card-body{% endif %}">
             <div class="row g-2 align-items-end">
                 <div class="col-md-9">
                     <label for="userSearch" class="form-label">Search Users</label>
                     <input type="search" id="userSearch" class="form-control" name="q" value="{{ q }}" placeholder="Search by name, username, phone, email, or role">
                 </div>
                 <div class="col-md-3 d-flex gap-2">
-                    <button type="submit" class="btn btn-primary flex-fill">
+                    <button type="submit" class="{% if request.user.is_manager %}manager-primary flex-fill{% else %}btn btn-primary flex-fill{% endif %}">
                         <i class="bi bi-search me-1"></i>Search
                     </button>
                     {% if q %}
-                    <a href="{% url 'manage_users' %}" class="btn btn-light">
+                    <a href="{% url 'manage_users' %}" class="{% if request.user.is_manager %}manager-secondary{% else %}btn btn-light{% endif %}">
                         Clear
                     </a>
                     {% endif %}
@@ -34,39 +34,40 @@
         </div>
     </form>
 
-    <div class="card">
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-hover">
-                    <thead>
-                        <tr>
-                            <th>Full Name</th>
-                            <th>Enrollment Date</th>
-                            <th>Enrollment #</th>
-                            <th>Role</th>
-                            <th>Telephone</th>
-                            <th>Status</th>
-                            <th>Action</th>
+    <div class="{% if request.user.is_manager %}manager-panel{% else %}card{% endif %}">
+        <div class="{% if request.user.is_manager %}manager-panel-body{% else %}card-body{% endif %}">
+            <div class="{% if request.user.is_manager %}table-responsive manager-register-region{% else %}table-responsive{% endif %}"{% if request.user.is_manager %} tabindex="0" role="region" aria-label="User directory"{% endif %}>
+                <table class="{% if request.user.is_manager %}manager-register-table manager-responsive-register{% else %}table table-hover{% endif %}" role="table">{% if request.user.is_manager %}
+                    <caption class="visually-hidden">User directory</caption>{% endif %}
+                    <thead role="rowgroup">
+                        <tr role="row">
+                            <th scope="col" role="columnheader">Full Name</th>
+                            <th scope="col" role="columnheader">Enrollment Date</th>
+                            <th scope="col" role="columnheader">Enrollment #</th>
+                            <th scope="col" role="columnheader">Role</th>
+                            <th scope="col" role="columnheader">Telephone</th>
+                            <th scope="col" role="columnheader">Status</th>
+                            <th scope="col" role="columnheader">Action</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody role="rowgroup">
                         {% for user in users %}
-                        <tr>
-                            <td><strong>{{ user.get_full_name|default:user.username }}</strong></td>
-                            <td>{{ user.date_joined|date:"d M Y" }}</td>
-                            <td><code>{{ user.pk }}</code></td>
-                            <td><span class="badge bg-info">{{ user.role.name|default:"No role" }}</span></td>
-                            <td>{{ user.phone_number|default:"-" }}</td>
-                            <td>
+                        <tr role="row">
+                            <td role="cell" class="manager-register-identity">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Full Name</span>{% endif %}<strong>{{ user.get_full_name|default:user.username }}</strong></td>
+                            <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Enrollment Date</span>{% endif %}{{ user.date_joined|date:"d M Y" }}</td>
+                            <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Enrollment #</span>{% endif %}<code>{{ user.pk }}</code></td>
+                            <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Role</span>{% endif %}<span class="badge bg-info">{{ user.role.name|default:"No role" }}</span></td>
+                            <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Telephone</span>{% endif %}{{ user.phone_number|default:"-" }}</td>
+                            <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Status</span>{% endif %}
                                 {% if user.is_active %}
                                 <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Active</span>
                                 {% else %}
                                 <span class="badge bg-secondary">Inactive</span>
                                 {% endif %}
                             </td>
-                            <td>
+                            <td role="cell" class="manager-register-wide">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Action</span>{% endif %}
                                 {% if user.can_manager_edit_user %}
-                                <a href="{% url 'edit_user' user.pk %}" class="btn btn-warning btn-sm text-nowrap">
+                                <a href="{% url 'edit_user' user.pk %}" class="{% if request.user.is_manager %}manager-secondary text-nowrap{% else %}btn btn-warning btn-sm text-nowrap{% endif %}">
                                     <i class="bi bi-pencil-square me-1"></i>Edit
                                 </a>
                                 {% else %}
@@ -77,8 +78,8 @@
                             </td>
                         </tr>
                         {% empty %}
-                        <tr>
-                            <td colspan="7" class="text-center text-muted py-3">No users found.</td>
+                        <tr role="row">
+                            <td role="cell" colspan="7" class="text-center text-muted py-3">{% if request.user.is_manager %}{% include "partials/manager_empty.html" with title="No users found." compact=True only %}{% endif %}{% if not request.user.is_manager %}No users found.{% endif %}</td>
                         </tr>
                         {% endfor %}
                     </tbody>

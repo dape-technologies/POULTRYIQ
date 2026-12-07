@@ -1,0 +1,7 @@
+{% if record.case_status == 'REPORTED' %}
+    {% include "partials/manager_status.html" with label="Awaiting vet" tone="watch" only %}
+{% elif record.case_status == 'DIAGNOSED' %}
+    {% include "partials/manager_status.html" with label="Treatment planned" only %}
+{% else %}
+    {% include "partials/manager_status.html" with label="Treatment given" only %}
+{% endif %}

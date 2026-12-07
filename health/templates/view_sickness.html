@@ -1,5 +1,8 @@
 {% extends "base.html" %}
 {% block content %}
+{% if request.user.is_manager %}
+    {% include "partials/manager_health_records.html" %}
+{% else %}
 
 <div class="container-fluid">
 
@@ -224,4 +227,5 @@
 
 </div>
 
+{% endif %}
 {% endblock %}

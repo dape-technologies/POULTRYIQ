@@ -175,7 +175,7 @@ def send_bulk_message(request):
         from accounts.models import User
         from poultry.models import PoultryHouse
         
-        houses = PoultryHouse.objects.filter(id__in=house_ids)
+        houses = PoultryHouse.objects.filter(pk__in=house_ids)
         recipients = User.objects.filter(
             houses__in=houses,
             is_active=True,

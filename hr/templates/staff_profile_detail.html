@@ -1,17 +1,17 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="container-fluid">
+<div class="{% if request.user.is_manager %}manager-page manager-workflow-page{% else %}container-fluid{% endif %}">
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-        <h3><i class="bi bi-person-vcard me-2"></i>{{ staff_user.display_name }}</h3>
+        {% if request.user.is_manager %} <h1>{% else %}<h3>{% endif %}{% if not request.user.is_manager %}<i class="bi bi-person-vcard me-2"></i>{% endif %}{{ staff_user.display_name }}{% if request.user.is_manager %}</h1>{% else %}</h3>{% endif %}
         {% if can_edit %}
-        <a class="btn btn-warning" href="{% url 'edit_staff_profile' staff_user.pk %}"><i class="bi bi-pencil-square me-1"></i>Edit Profile</a>
+        <a class="{% if request.user.is_manager %}manager-secondary{% else %}btn btn-warning{% endif %}" href="{% url 'edit_staff_profile' staff_user.pk %}"><i class="bi bi-pencil-square me-1"></i>Edit Profile</a>
         {% endif %}
     </div>
 
     <div class="row g-4">
         <div class="col-lg-4">
-            <div class="card">
-                <div class="card-body">
+            <div class="{% if request.user.is_manager %}manager-panel{% else %}card{% endif %}">
+                <div class="{% if request.user.is_manager %}manager-panel-body{% else %}card-body{% endif %}">
                     {% if profile.profile_photo %}
                         <button type="button" class="photo-thumbnail photo-thumbnail--profile" data-photo-preview
                                 data-photo-src="{{ profile.profile_photo.url }}"
@@ -61,24 +61,25 @@
 
         <div class="col-lg-8">
             {% if can_edit %}
-            <div class="card mb-4">
-                <div class="card-header"><i class="bi bi-wallet2 me-2"></i>Salary Payment History</div>
-                <div class="table-responsive">
-                    <table class="table table-hover mb-0">
-                        <thead><tr><th>Month</th><th>Gross</th><th>PAYE</th><th>NSSF</th><th>Advances</th><th>Net</th><th>Status</th></tr></thead>
-                        <tbody>
+            <div class="{% if request.user.is_manager %}manager-panel mb-4{% else %}card mb-4{% endif %}">
+                <div class="{% if request.user.is_manager %}manager-section-heading manager-panel-heading{% else %}card-header{% endif %}"><i class="bi bi-wallet2 me-2"></i>Salary Payment History</div>
+                <div class="{% if request.user.is_manager %}table-responsive manager-register-region{% else %}table-responsive{% endif %}"{% if request.user.is_manager %} tabindex="0" role="region" aria-label="Salary payment history"{% endif %}>
+                    <table class="{% if request.user.is_manager %}manager-register-table manager-responsive-register{% else %}table table-hover mb-0{% endif %}" role="table">{% if request.user.is_manager %}
+                    <caption class="visually-hidden">Salary payment history</caption>{% endif %}
+                        <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Month</th><th scope="col" role="columnheader">Gross</th><th scope="col" role="columnheader">PAYE</th><th scope="col" role="columnheader">NSSF</th><th scope="col" role="columnheader">Advances</th><th scope="col" role="columnheader">Net</th><th scope="col" role="columnheader">Status</th></tr></thead>
+                        <tbody role="rowgroup">
                             {% for salary in salary_history %}
-                            <tr>
-                                <td>{{ salary.period_month }}</td>
-                                <td>{{ salary.gross_salary|floatformat:0 }}</td>
-                                <td>{{ salary.paye_tax|floatformat:0 }}</td>
-                                <td>{{ salary.nssf_employee|floatformat:0 }}</td>
-                                <td>{{ salary.advances_deducted|floatformat:0 }}</td>
-                                <td>{{ salary.net_pay|default:salary.amount|floatformat:0 }}</td>
-                                <td>{{ salary.get_status_display }}</td>
+                            <tr role="row">
+                                <td role="cell" class="manager-register-identity">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Month</span>{% endif %}{{ salary.period_month }}</td>
+                                <td role="cell" class="manager-register-number">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Gross</span>{% endif %}{{ salary.gross_salary|floatformat:0 }}</td>
+                                <td role="cell" class="manager-register-number">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">PAYE</span>{% endif %}{{ salary.paye_tax|floatformat:0 }}</td>
+                                <td role="cell" class="manager-register-number">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">NSSF</span>{% endif %}{{ salary.nssf_employee|floatformat:0 }}</td>
+                                <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Advances</span>{% endif %}{{ salary.advances_deducted|floatformat:0 }}</td>
+                                <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Net</span>{% endif %}{{ salary.net_pay|default:salary.amount|floatformat:0 }}</td>
+                                <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Status</span>{% endif %}{{ salary.get_status_display }}</td>
                             </tr>
                             {% empty %}
-                            <tr><td colspan="7" class="text-center text-muted py-3">No salary records yet.</td></tr>
+                            <tr role="row"><td role="cell" colspan="7" class="text-center text-muted py-3">{% if request.user.is_manager %}{% include "partials/manager_empty.html" with title="No salary records yet." compact=True only %}{% endif %}{% if not request.user.is_manager %}No salary records yet.{% endif %}</td></tr>
                             {% endfor %}
                         </tbody>
                     </table>
@@ -86,21 +87,22 @@
             </div>
             {% endif %}
 
-            <div class="card mb-4">
-                <div class="card-header"><i class="bi bi-calendar2-check me-2"></i>Leave History</div>
-                <div class="table-responsive">
-                    <table class="table table-hover mb-0">
-                        <thead><tr><th>Title</th><th>Dates</th><th>Status</th><th>Manager Notes</th></tr></thead>
-                        <tbody>
+            <div class="{% if request.user.is_manager %}manager-panel mb-4{% else %}card mb-4{% endif %}">
+                <div class="{% if request.user.is_manager %}manager-section-heading manager-panel-heading{% else %}card-header{% endif %}"><i class="bi bi-calendar2-check me-2"></i>Leave History</div>
+                <div class="{% if request.user.is_manager %}table-responsive manager-register-region{% else %}table-responsive{% endif %}"{% if request.user.is_manager %} tabindex="0" role="region" aria-label="Leave history"{% endif %}>
+                    <table class="{% if request.user.is_manager %}manager-register-table manager-responsive-register{% else %}table table-hover mb-0{% endif %}" role="table">{% if request.user.is_manager %}
+                    <caption class="visually-hidden">Leave history</caption>{% endif %}
+                        <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Title</th><th scope="col" role="columnheader">Dates</th><th scope="col" role="columnheader">Status</th><th scope="col" role="columnheader">Manager Notes</th></tr></thead>
+                        <tbody role="rowgroup">
                             {% for leave in leave_history %}
-                            <tr>
-                                <td>{{ leave.title }}</td>
-                                <td>{{ leave.leave_start|default:"-" }} to {{ leave.leave_end|default:"-" }}</td>
-                                <td>{{ leave.get_status_display }}</td>
-                                <td>{{ leave.manager_notes|default:"-" }}</td>
+                            <tr role="row">
+                                <td role="cell" class="manager-register-identity">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Title</span>{% endif %}{{ leave.title }}</td>
+                                <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Dates</span>{% endif %}{{ leave.leave_start|default:"-" }} to {{ leave.leave_end|default:"-" }}</td>
+                                <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Status</span>{% endif %}{{ leave.get_status_display }}</td>
+                                <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Manager Notes</span>{% endif %}{{ leave.manager_notes|default:"-" }}</td>
                             </tr>
                             {% empty %}
-                            <tr><td colspan="4" class="text-center text-muted py-3">No leave history yet.</td></tr>
+                            <tr role="row"><td role="cell" colspan="4" class="text-center text-muted py-3">{% if request.user.is_manager %}{% include "partials/manager_empty.html" with title="No leave history yet." compact=True only %}{% endif %}{% if not request.user.is_manager %}No leave history yet.{% endif %}</td></tr>
                             {% endfor %}
                         </tbody>
                     </table>
@@ -108,12 +110,12 @@
             </div>
 
             {% if can_edit %}
-            <div class="card mb-4">
-                <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="{% if request.user.is_manager %}manager-panel mb-4{% else %}card mb-4{% endif %}">
+                <div class="{% if request.user.is_manager %}manager-section-heading manager-panel-heading d-flex justify-content-between align-items-center flex-wrap gap-2{% else %}card-header d-flex justify-content-between align-items-center flex-wrap gap-2{% endif %}">
                     <span><i class="bi bi-cash-stack me-2"></i>Salary Advance History</span>
-                    <a class="btn btn-sm btn-outline-primary" href="{% url 'advance_register' %}">Open Advance Register</a>
+                    <a class="{% if request.user.is_manager %}manager-secondary{% else %}btn btn-sm btn-outline-primary{% endif %}" href="{% url 'advance_register' %}">Open Advance Register</a>
                 </div>
-                <div class="card-body border-bottom">
+                <div class="{% if request.user.is_manager %}manager-panel-body border-bottom{% else %}card-body border-bottom{% endif %}">
                     <div class="row text-center g-2">
                         <div class="col-md-3"><small class="text-muted d-block">Approved</small><strong>UGX {{ advance_approved_total|floatformat:0 }}</strong></div>
                         <div class="col-md-3"><small class="text-muted d-block">Actually Issued</small><strong>UGX {{ advance_issued_total|floatformat:0 }}</strong></div>
@@ -121,20 +123,21 @@
                         <div class="col-md-3"><small class="text-muted d-block">Still Receivable</small><strong>UGX {{ advance_outstanding_total|floatformat:0 }}</strong></div>
                     </div>
                 </div>
-                <div class="table-responsive">
-                    <table class="table table-hover mb-0">
-                        <thead><tr><th>Requested</th><th>What & Why</th><th>Amount</th><th>Intended Salary Month(s)</th><th>Issue Details</th><th>Recovery / Salary Status</th></tr></thead>
-                        <tbody>
+                <div class="{% if request.user.is_manager %}table-responsive manager-register-region{% else %}table-responsive{% endif %}"{% if request.user.is_manager %} tabindex="0" role="region" aria-label="Staff advances"{% endif %}>
+                    <table class="{% if request.user.is_manager %}manager-register-table manager-responsive-register{% else %}table table-hover mb-0{% endif %}" role="table">{% if request.user.is_manager %}
+                    <caption class="visually-hidden">Staff advances</caption>{% endif %}
+                        <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Requested</th><th scope="col" role="columnheader">What & Why</th><th scope="col" role="columnheader">Amount</th><th scope="col" role="columnheader">Intended Salary Month(s)</th><th scope="col" role="columnheader">Issue Details</th><th scope="col" role="columnheader">Recovery / Salary Status</th></tr></thead>
+                        <tbody role="rowgroup">
                             {% for advance in advance_history %}
-                            <tr>
-                                <td>{{ advance.created_at|date:"d M Y" }}</td>
-                                <td><strong>{{ advance.title }}</strong><div class="small text-muted">{{ advance.details|truncatechars:90 }}</div></td>
-                                <td>UGX {{ advance.advance_amount|floatformat:0 }}</td>
-                                <td>
+                            <tr role="row">
+                                <td role="cell" class="manager-register-identity">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Requested</span>{% endif %}{{ advance.created_at|date:"d M Y" }}</td>
+                                <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">What &amp; Why</span>{% endif %}<strong>{{ advance.title }}</strong><div class="small text-muted">{{ advance.details|truncatechars:90 }}</div></td>
+                                <td role="cell" class="manager-register-number">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Amount</span>{% endif %}UGX {{ advance.advance_amount|floatformat:0 }}</td>
+                                <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Intended Salary Month(s)</span>{% endif %}
                                     {% if advance.advance_period_start %}{{ advance.advance_period_start|date:"M Y" }}{% else %}-{% endif %}
                                     {% if advance.advance_period_end and advance.advance_period_end != advance.advance_period_start %} to {{ advance.advance_period_end|date:"M Y" }}{% endif %}
                                 </td>
-                                <td>
+                                <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Issue Details</span>{% endif %}
                                     {% if advance.advance_disbursed_on %}
                                     <div>{{ advance.advance_disbursed_on|date:"d M Y" }}</div>
                                     <div class="small">{{ advance.get_advance_payment_method_display }} · {{ advance.advance_payment_reference }}</div>
@@ -143,7 +146,7 @@
                                     <span class="text-warning small">Approved; not yet issued</span>
                                     {% else %}-{% endif %}
                                 </td>
-                                <td>
+                                <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Recovery / Salary Status</span>{% endif %}
                                     <div><span class="badge bg-secondary">{{ advance.get_status_display }}</span></div>
                                     {% for allocation in advance.recovery_allocations %}
                                     <div class="small mt-1">{{ allocation.salary_payment.period_month }} — UGX {{ allocation.amount|floatformat:0 }} ({{ allocation.salary_payment.get_status_display }})</div>
@@ -158,92 +161,95 @@
                                 </td>
                             </tr>
                             {% empty %}
-                            <tr><td colspan="6" class="text-center text-muted py-3">No advances yet.</td></tr>
+                            <tr role="row"><td role="cell" colspan="6" class="text-center text-muted py-3">{% if request.user.is_manager %}{% include "partials/manager_empty.html" with title="No advances yet." compact=True only %}{% endif %}{% if not request.user.is_manager %}No advances yet.{% endif %}</td></tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
             </div>
 
-            <div class="card mb-4">
-                <div class="card-header"><i class="bi bi-person-x me-2"></i>Away Without Pay</div>
-                <div class="card-body border-bottom">
-                    <form method="post" action="{% url 'record_unpaid_absence' staff_user.pk %}" class="row g-2 align-items-end">
+            <div class="{% if request.user.is_manager %}manager-panel mb-4{% else %}card mb-4{% endif %}">
+                <div class="{% if request.user.is_manager %}manager-section-heading manager-panel-heading{% else %}card-header{% endif %}"><i class="bi bi-person-x me-2"></i>Away Without Pay</div>
+                <div class="{% if request.user.is_manager %}manager-panel-body border-bottom{% else %}card-body border-bottom{% endif %}">
+                    <form method="post" action="{% url 'record_unpaid_absence' staff_user.pk %}" class="{% if request.user.is_manager %}manager-form {% endif %} row g-2 align-items-end">
                         {% csrf_token %}
-                        <div class="col-md-4"><label class="form-label">Date</label><input class="form-control" type="date" name="absence_date" max="{{ today|date:'Y-m-d' }}" required></div>
-                        <div class="col-md-6"><label class="form-label">Reason</label><input class="form-control" name="reason" maxlength="500" placeholder="Reason for the unpaid day"></div>
-                        <div class="col-md-2 d-grid"><button class="btn btn-outline-danger" type="submit">Record Day</button></div>
+                        <div class="col-md-4"><label class="form-label" for="staff-profile-detail-field-1">Date</label><input id="staff-profile-detail-field-1" class="form-control" type="date" name="absence_date" max="{{ today|date:'Y-m-d' }}" required></div>
+                        <div class="col-md-6"><label class="form-label" for="staff-profile-detail-field-2">Reason</label><input id="staff-profile-detail-field-2" class="form-control" name="reason" maxlength="500" placeholder="Reason for the unpaid day"></div>
+                        <div class="col-md-2 d-grid"><button class="{% if request.user.is_manager %}manager-secondary manager-danger{% else %}btn btn-outline-danger{% endif %}" type="submit">Record Day</button></div>
                     </form>
                 </div>
-                <div class="table-responsive">
-                    <table class="table table-hover mb-0">
-                        <thead><tr><th>Date</th><th>Reason</th><th>Recorded By</th></tr></thead>
-                        <tbody>
+                <div class="{% if request.user.is_manager %}table-responsive manager-register-region{% else %}table-responsive{% endif %}"{% if request.user.is_manager %} tabindex="0" role="region" aria-label="Unpaid absences"{% endif %}>
+                    <table class="{% if request.user.is_manager %}manager-register-table manager-responsive-register{% else %}table table-hover mb-0{% endif %}" role="table">{% if request.user.is_manager %}
+                    <caption class="visually-hidden">Unpaid absences</caption>{% endif %}
+                        <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Date</th><th scope="col" role="columnheader">Reason</th><th scope="col" role="columnheader">Recorded By</th></tr></thead>
+                        <tbody role="rowgroup">
                             {% for absence in unpaid_absences %}
-                            <tr><td>{{ absence.absence_date }}</td><td>{{ absence.reason|default:"-" }}</td><td>{{ absence.recorded_by.display_name }}</td></tr>
+                            <tr role="row"><td role="cell" class="manager-register-identity">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Date</span>{% endif %}{{ absence.absence_date }}</td><td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Reason</span>{% endif %}{{ absence.reason|default:"-" }}</td><td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Recorded By</span>{% endif %}{{ absence.recorded_by.display_name }}</td></tr>
                             {% empty %}
-                            <tr><td colspan="3" class="text-center text-muted py-3">No away-without-pay days recorded.</td></tr>
+                            <tr role="row"><td role="cell" colspan="3" class="text-center text-muted py-3">{% if request.user.is_manager %}{% include "partials/manager_empty.html" with title="No away-without-pay days recorded." compact=True only %}{% endif %}{% if not request.user.is_manager %}No away-without-pay days recorded.{% endif %}</td></tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
             </div>
 
-            <div class="card mb-4">
-                <div class="card-header"><i class="bi bi-file-earmark-arrow-up me-2"></i>Employee Documents</div>
-                <div class="card-body border-bottom">
-                    <form method="post" enctype="multipart/form-data" action="{% url 'upload_employee_document' staff_user.pk %}" class="row g-2 align-items-end">
+            <div class="{% if request.user.is_manager %}manager-panel mb-4{% else %}card mb-4{% endif %}">
+                <div class="{% if request.user.is_manager %}manager-section-heading manager-panel-heading{% else %}card-header{% endif %}"><i class="bi bi-file-earmark-arrow-up me-2"></i>Employee Documents</div>
+                <div class="{% if request.user.is_manager %}manager-panel-body border-bottom{% else %}card-body border-bottom{% endif %}">
+                    <form method="post" enctype="multipart/form-data" action="{% url 'upload_employee_document' staff_user.pk %}" class="{% if request.user.is_manager %}manager-form {% endif %} row g-2 align-items-end">
                         {% csrf_token %}
-                        <div class="col-md-3"><label class="form-label">Type</label><select class="form-select" name="document_type" required>{% for value, label in document_type_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
-                        <div class="col-md-3"><label class="form-label">Title</label><input class="form-control" name="title" maxlength="150" required></div>
-                        <div class="col-md-3"><label class="form-label">File</label><input class="form-control" type="file" name="document" required></div>
-                        <div class="col-md-2"><label class="form-label">Expiry</label><input class="form-control" type="date" name="expiry_date"></div>
-                        <div class="col-md-1 d-grid"><button class="btn btn-primary" type="submit">Upload</button></div>
+                        <div class="col-md-3"><label class="form-label" for="staff-profile-detail-field-3">Type</label><select id="staff-profile-detail-field-3" class="form-select" name="document_type" required>{% for value, label in document_type_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>
+                        <div class="col-md-3"><label class="form-label" for="staff-profile-detail-field-4">Title</label><input id="staff-profile-detail-field-4" class="form-control" name="title" maxlength="150" required></div>
+                        <div class="col-md-3"><label class="form-label" for="staff-profile-detail-field-5">File</label><input id="staff-profile-detail-field-5" class="form-control" type="file" name="document" required></div>
+                        <div class="col-md-2"><label class="form-label" for="staff-profile-detail-field-6">Expiry</label><input id="staff-profile-detail-field-6" class="form-control" type="date" name="expiry_date"></div>
+                        <div class="col-md-1 d-grid"><button class="{% if request.user.is_manager %}manager-primary{% else %}btn btn-primary{% endif %}" type="submit">Upload</button></div>
                     </form>
                 </div>
-                <div class="table-responsive">
-                    <table class="table table-hover mb-0">
-                        <thead><tr><th>Document</th><th>Type</th><th>Expiry</th><th>Uploaded</th></tr></thead>
-                        <tbody>
+                <div class="{% if request.user.is_manager %}table-responsive manager-register-region{% else %}table-responsive{% endif %}"{% if request.user.is_manager %} tabindex="0" role="region" aria-label="Employee documents"{% endif %}>
+                    <table class="{% if request.user.is_manager %}manager-register-table manager-responsive-register{% else %}table table-hover mb-0{% endif %}" role="table">{% if request.user.is_manager %}
+                    <caption class="visually-hidden">Employee documents</caption>{% endif %}
+                        <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Document</th><th scope="col" role="columnheader">Type</th><th scope="col" role="columnheader">Expiry</th><th scope="col" role="columnheader">Uploaded</th></tr></thead>
+                        <tbody role="rowgroup">
                             {% for employee_document in documents %}
-                            <tr>
-                                <td><a href="{{ employee_document.document.url }}" target="_blank" rel="noopener">{{ employee_document.title }}</a></td>
-                                <td>{{ employee_document.get_document_type_display }}</td>
-                                <td>{% if employee_document.expiry_date %}{% if employee_document.is_expired %}<span class="text-danger">Expired {{ employee_document.expiry_date }}</span>{% else %}{{ employee_document.expiry_date }}{% endif %}{% else %}-{% endif %}</td>
-                                <td>{{ employee_document.uploaded_at|date:"d M Y" }} by {{ employee_document.uploaded_by.display_name }}</td>
+                            <tr role="row">
+                                <td role="cell" class="manager-register-identity">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Document</span>{% endif %}<a href="{{ employee_document.document.url }}" target="_blank" rel="noopener">{{ employee_document.title }}</a></td>
+                                <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Type</span>{% endif %}{{ employee_document.get_document_type_display }}</td>
+                                <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Expiry</span>{% endif %}{% if employee_document.expiry_date %}{% if employee_document.is_expired %}<span class="text-danger">Expired {{ employee_document.expiry_date }}</span>{% else %}{{ employee_document.expiry_date }}{% endif %}{% else %}-{% endif %}</td>
+                                <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Uploaded</span>{% endif %}{{ employee_document.uploaded_at|date:"d M Y" }} by {{ employee_document.uploaded_by.display_name }}</td>
                             </tr>
                             {% empty %}
-                            <tr><td colspan="4" class="text-center text-muted py-3">No employee documents uploaded.</td></tr>
+                            <tr role="row"><td role="cell" colspan="4" class="text-center text-muted py-3">{% if request.user.is_manager %}{% include "partials/manager_empty.html" with title="No employee documents uploaded." compact=True only %}{% endif %}{% if not request.user.is_manager %}No employee documents uploaded.{% endif %}</td></tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
             </div>
 
-            <div class="card">
-                <div class="card-header"><i class="bi bi-arrow-repeat me-2"></i>Contract Renewal History</div>
-                <div class="card-body border-bottom">
-                    <form method="post" enctype="multipart/form-data" action="{% url 'renew_staff_contract' staff_user.pk %}" class="row g-2 align-items-end">
+            <div class="{% if request.user.is_manager %}manager-panel{% else %}card{% endif %}">
+                <div class="{% if request.user.is_manager %}manager-section-heading manager-panel-heading{% else %}card-header{% endif %}"><i class="bi bi-arrow-repeat me-2"></i>Contract Renewal History</div>
+                <div class="{% if request.user.is_manager %}manager-panel-body border-bottom{% else %}card-body border-bottom{% endif %}">
+                    <form method="post" enctype="multipart/form-data" action="{% url 'renew_staff_contract' staff_user.pk %}" class="{% if request.user.is_manager %}manager-form {% endif %} row g-2 align-items-end">
                         {% csrf_token %}
-                        <div class="col-md-3"><label class="form-label">Renewal Start</label><input class="form-control" type="date" name="renewed_contract_start_date" required></div>
-                        <div class="col-md-3"><label class="form-label">Renewal Expiry</label><input class="form-control" type="date" name="renewed_contract_end_date" required></div>
-                        <div class="col-md-3"><label class="form-label">Signed Renewal</label><input class="form-control" type="file" name="renewal_document"></div>
-                        <div class="col-md-2"><label class="form-label">Notes</label><input class="form-control" name="renewal_notes"></div>
-                        <div class="col-md-1 d-grid"><button class="btn btn-success" type="submit">Renew</button></div>
+                        <div class="col-md-3"><label class="form-label" for="staff-profile-detail-field-7">Renewal Start</label><input id="staff-profile-detail-field-7" class="form-control" type="date" name="renewed_contract_start_date" required></div>
+                        <div class="col-md-3"><label class="form-label" for="staff-profile-detail-field-8">Renewal Expiry</label><input id="staff-profile-detail-field-8" class="form-control" type="date" name="renewed_contract_end_date" required></div>
+                        <div class="col-md-3"><label class="form-label" for="staff-profile-detail-field-9">Signed Renewal</label><input id="staff-profile-detail-field-9" class="form-control" type="file" name="renewal_document"></div>
+                        <div class="col-md-2"><label class="form-label" for="staff-profile-detail-field-10">Notes</label><input id="staff-profile-detail-field-10" class="form-control" name="renewal_notes"></div>
+                        <div class="col-md-1 d-grid"><button class="{% if request.user.is_manager %}manager-primary{% else %}btn btn-success{% endif %}" type="submit">Renew</button></div>
                     </form>
                 </div>
-                <div class="table-responsive">
-                    <table class="table table-hover mb-0">
-                        <thead><tr><th>Previous Expiry</th><th>New Period</th><th>Notes</th><th>Recorded</th></tr></thead>
-                        <tbody>
+                <div class="{% if request.user.is_manager %}table-responsive manager-register-region{% else %}table-responsive{% endif %}"{% if request.user.is_manager %} tabindex="0" role="region" aria-label="Contract renewals"{% endif %}>
+                    <table class="{% if request.user.is_manager %}manager-register-table manager-responsive-register{% else %}table table-hover mb-0{% endif %}" role="table">{% if request.user.is_manager %}
+                    <caption class="visually-hidden">Contract renewals</caption>{% endif %}
+                        <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Previous Expiry</th><th scope="col" role="columnheader">New Period</th><th scope="col" role="columnheader">Notes</th><th scope="col" role="columnheader">Recorded</th></tr></thead>
+                        <tbody role="rowgroup">
                             {% for renewal in contract_renewals %}
-                            <tr>
-                                <td>{{ renewal.previous_contract_end_date|default:"-" }}</td>
-                                <td>{{ renewal.renewed_contract_start_date }} to {{ renewal.renewed_contract_end_date }}{% if renewal.renewal_document %}<div class="small"><a href="{{ renewal.renewal_document.url }}" target="_blank" rel="noopener">Open signed renewal</a></div>{% endif %}</td>
-                                <td>{{ renewal.notes|default:"-" }}</td><td>{{ renewal.renewed_at|date:"d M Y" }} by {{ renewal.renewed_by.display_name }}</td>
+                            <tr role="row">
+                                <td role="cell" class="manager-register-identity">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Previous Expiry</span>{% endif %}{{ renewal.previous_contract_end_date|default:"-" }}</td>
+                                <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">New Period</span>{% endif %}{{ renewal.renewed_contract_start_date }} to {{ renewal.renewed_contract_end_date }}{% if renewal.renewal_document %}<div class="small"><a href="{{ renewal.renewal_document.url }}" target="_blank" rel="noopener">Open signed renewal</a></div>{% endif %}</td>
+                                <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Notes</span>{% endif %}{{ renewal.notes|default:"-" }}</td><td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Recorded</span>{% endif %}{{ renewal.renewed_at|date:"d M Y" }} by {{ renewal.renewed_by.display_name }}</td>
                             </tr>
                             {% empty %}
-                            <tr><td colspan="4" class="text-center text-muted py-3">No contract renewals recorded.</td></tr>
+                            <tr role="row"><td role="cell" colspan="4" class="text-center text-muted py-3">{% if request.user.is_manager %}{% include "partials/manager_empty.html" with title="No contract renewals recorded." compact=True only %}{% endif %}{% if not request.user.is_manager %}No contract renewals recorded.{% endif %}</td></tr>
                             {% endfor %}
                         </tbody>
                     </table>

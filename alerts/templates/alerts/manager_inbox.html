@@ -1,0 +1,79 @@
+<div class="manager-page manager-workflow-page">
+    <header class="manager-page-header">
+        <div><h1>Communication</h1><p>Review alerts, follow up, and send messages.</p></div>
+        <div class="manager-inline-actions">
+            <a class="manager-primary" href="{% url 'alerts:send_message' %}">Send message</a>
+            <a class="manager-secondary" href="{% url 'alerts:send_bulk_message' %}">Bulk message</a>
+        </div>
+    </header>
+
+    <details class="manager-panel manager-form-disclosure"{% if status_filter or priority_filter or type_filter %} open{% endif %}>
+        <summary id="manager-inbox-filters">Filters</summary>
+        <form method="get" class="manager-form manager-filter-bar" aria-labelledby="manager-inbox-filters">
+            <div class="manager-filter-grid">
+                <div class="manager-filter-field">
+                    <label for="inbox-status">Status</label>
+                    <select id="inbox-status" name="status" class="form-select">
+                        <option value="">All statuses</option>
+                        {% for value, label in alert_statuses %}<option value="{{ value }}"{% if value == status_filter %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="manager-filter-field">
+                    <label for="inbox-priority">Priority</label>
+                    <select id="inbox-priority" name="priority" class="form-select">
+                        <option value="">All priorities</option>
+                        {% for value, label in alert_priorities %}<option value="{{ value }}"{% if value == priority_filter %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="manager-filter-field">
+                    <label for="inbox-type">Type</label>
+                    <select id="inbox-type" name="type" class="form-select">
+                        <option value="">All types</option>
+                        {% for type in alert_types %}<option value="{{ type.code }}"{% if type.code == type_filter %} selected{% endif %}>{{ type.name }}</option>{% endfor %}
+                    </select>
+                </div>
+            </div>
+            {% include "partials/manager_filter_actions.html" with clear_route="alerts:inbox" only %}
+        </form>
+    </details>
+
+    <section class="manager-panel" aria-labelledby="manager-inbox-heading">
+        <h2 id="manager-inbox-heading">Inbox</h2>
+        <dl class="manager-metrics manager-summary-metrics manager-inbox-metrics">
+            {% include "partials/manager_metric.html" with label="Unread" value=unread_count only %}
+            {% include "partials/manager_metric.html" with label="Urgent" value=urgent_count only %}
+            {% include "partials/manager_metric.html" with label="Overdue" value=overdue_count only %}
+        </dl>
+        {% if alerts %}
+        <ul class="manager-message-list">
+            {% for alert in alerts %}
+            <li>
+                <a class="manager-message-link" href="{% url 'alerts:detail' alert.alert_id %}">
+                    <strong>{{ alert.title }}</strong>
+                    <div class="manager-message-meta">
+                        <span>{% if alert.sender %}{{ alert.sender.display_name }}{% else %}System alert{% endif %}</span>
+                        <time datetime="{{ alert.created_at|date:'c' }}">{{ alert.created_at|date:"j M Y, H:i" }}</time>
+                        <span>{{ alert.alert_type.name }}</span>
+                    </div>
+                    <p>{{ alert.message|truncatewords:20 }}</p>
+                    <div class="manager-message-meta">
+                        {% include "partials/manager_status.html" with label=alert.get_status_display only %}
+                        {% if alert.priority == 'URGENT' %}
+                            {% include "partials/manager_status.html" with label=alert.get_priority_display tone="urgent" only %}
+                        {% elif alert.priority == 'HIGH' %}
+                            {% include "partials/manager_status.html" with label=alert.get_priority_display tone="watch" only %}
+                        {% else %}
+                            {% include "partials/manager_status.html" with label=alert.get_priority_display only %}
+                        {% endif %}
+                        {% if alert.is_overdue %}<span class="text-danger">Overdue since {{ alert.due_date|date:"j M" }}</span>
+                        {% elif alert.due_date %}<span>Due {{ alert.due_date|date:"j M, H:i" }}</span>{% endif %}
+                    </div>
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+            {% include "partials/manager_empty.html" with title="No alerts or messages" description="Try changing or clearing the filters." only %}
+        {% endif %}
+    </section>
+</div>

@@ -1,5 +1,8 @@
 {% extends 'base.html' %}
 {% block content %}
+{% if request.user.is_manager %}
+    {% include "partials/manager_birds.html" %}
+{% else %}
 
 <style>
     .table-responsive {
@@ -309,4 +312,5 @@
 
 </div>
 
+{% endif %}
 {% endblock %}

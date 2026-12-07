@@ -1,0 +1,50 @@
+.poultry-mark {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: var(--poultry-mark-size, 2.625rem);
+    height: var(--poultry-mark-size, 2.625rem);
+    border-radius: 0.7rem;
+    background: var(--mgr-accent, #383f64);
+    color: var(--mgr-on-accent, #fffefa);
+    font-size: calc(var(--poultry-mark-size, 2.625rem) * 0.55);
+    line-height: 1;
+    vertical-align: middle;
+}
+
+.poultry-wordmark {
+    font-family: "Manrope", system-ui, sans-serif;
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+.investor-navbar .poultry-mark,
+.auth-branding .poultry-mark,
+.sidebar h4 .poultry-mark {
+    background: #fffefa;
+    color: #383f64;
+}
+
+.investor-navbar .navbar-brand { gap: 0.5rem; }
+.mobile-topbar__brand .poultry-wordmark {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 1rem;
+    --poultry-mark-size: 1.375rem;
+}
+
+.auth-branding .poultry-mark { --poultry-mark-size: 3.5rem; display: grid; margin: 0 auto 0.5rem; }
+.auth-branding h1.poultry-wordmark { font-size: clamp(1.75rem, 4vw, 2.625rem); font-weight: 800; }
+
+@media (max-width: 767.98px) {
+    .auth-branding h1.poultry-wordmark .poultry-mark { --poultry-mark-size: 1.6rem; display: inline-grid; margin: 0 0.25rem 0 0; }
+    .auth-branding h1.poultry-wordmark { font-size: clamp(1.375rem, 5vw, 2rem); }
+}
+
+@media (max-width: 359px) {
+    .mobile-topbar__brand .poultry-mark { display: none; }
+}

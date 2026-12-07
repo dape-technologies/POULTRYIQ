@@ -1,48 +1,52 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="container-fluid">
+<div class="{% if request.user.is_manager %}manager-page manager-workflow-page{% else %}container-fluid{% endif %}">
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
-            <h3 class="mb-1"><i class="bi bi-cash-stack me-2"></i>Salary Advance Register</h3>
+            {% if request.user.is_manager %} <h1>{% else %}<h3 class="mb-1">{% endif %}{% if not request.user.is_manager %}<i class="bi bi-cash-stack me-2"></i>{% endif %}Salary Advance Register{% if request.user.is_manager %}</h1>{% else %}</h3>{% endif %}
             <small class="text-muted">See who received an advance, why it was issued, and every salary month used to recover it.</small>
         </div>
-        <a href="{% url 'staff_profiles' %}" class="btn btn-light"><i class="bi bi-people me-1"></i>Staff Profiles</a>
+        <a href="{% url 'staff_profiles' %}" class="{% if request.user.is_manager %}manager-secondary{% else %}btn btn-light{% endif %}"><i class="bi bi-people me-1"></i>Staff Profiles</a>
     </div>
 
-    <form method="get" class="row g-2 mb-4">
-        <div class="col-md-5"><input class="form-control" name="q" value="{{ q }}" placeholder="Search employee ID, employee, or reason"></div>
-        <div class="col-auto"><button class="btn btn-outline-primary"><i class="bi bi-search me-1"></i>Search</button></div>
-        {% if q %}<div class="col-auto"><a href="{% url 'advance_register' %}" class="btn btn-light">Clear</a></div>{% endif %}
+    <form method="get" class="{% if request.user.is_manager %}manager-panel manager-form manager-search-bar{% else %}row g-2 mb-4{% endif %}">
+        <div class="col-md-5">
+            <label class="{% if request.user.is_manager %}form-label{% else %}visually-hidden{% endif %}" for="advance-search">Search advances</label>
+            <input class="form-control" id="advance-search" type="search" name="q" value="{{ q }}" placeholder="Employee ID, name, or reason">
+        </div>
+        <div class="col-auto"><button class="{% if request.user.is_manager %}manager-secondary{% else %}btn btn-outline-primary{% endif %}"><i class="bi bi-search me-1"></i>Search</button></div>
+        {% if q %}<div class="col-auto"><a href="{% url 'advance_register' %}" class="{% if request.user.is_manager %}manager-secondary{% else %}btn btn-light{% endif %}">Clear</a></div>{% endif %}
     </form>
 
     <div class="row g-3 mb-4">
-        <div class="col-md-3"><div class="card h-100"><div class="card-body"><small class="text-muted d-block">Approved</small><h4 class="mb-0">UGX {{ approved_total|floatformat:0 }}</h4></div></div></div>
-        <div class="col-md-3"><div class="card h-100 border-primary"><div class="card-body"><small class="text-muted d-block">Actually Issued</small><h4 class="mb-0">UGX {{ issued_total|floatformat:0 }}</h4></div></div></div>
-        <div class="col-md-3"><div class="card h-100"><div class="card-body"><small class="text-muted d-block">Recovered in Salary</small><h4 class="mb-0">UGX {{ allocated_total|floatformat:0 }}</h4></div></div></div>
-        <div class="col-md-3"><div class="card h-100 border-warning"><div class="card-body"><small class="text-muted d-block">Still Receivable</small><h4 class="mb-0">UGX {{ outstanding_total|floatformat:0 }}</h4></div></div></div>
+        <div class="col-md-3"><div class="{% if request.user.is_manager %}manager-panel h-100{% else %}card h-100{% endif %}"><div class="{% if request.user.is_manager %}manager-panel-body{% else %}card-body{% endif %}"><small class="text-muted d-block">Approved</small><h4 class="mb-0">UGX {{ approved_total|floatformat:0 }}</h4></div></div></div>
+        <div class="col-md-3"><div class="{% if request.user.is_manager %}manager-panel h-100 border-primary{% else %}card h-100 border-primary{% endif %}"><div class="{% if request.user.is_manager %}manager-panel-body{% else %}card-body{% endif %}"><small class="text-muted d-block">Actually Issued</small><h4 class="mb-0">UGX {{ issued_total|floatformat:0 }}</h4></div></div></div>
+        <div class="col-md-3"><div class="{% if request.user.is_manager %}manager-panel h-100{% else %}card h-100{% endif %}"><div class="{% if request.user.is_manager %}manager-panel-body{% else %}card-body{% endif %}"><small class="text-muted d-block">Recovered in Salary</small><h4 class="mb-0">UGX {{ allocated_total|floatformat:0 }}</h4></div></div></div>
+        <div class="col-md-3"><div class="{% if request.user.is_manager %}manager-panel h-100 border-warning{% else %}card h-100 border-warning{% endif %}"><div class="{% if request.user.is_manager %}manager-panel-body{% else %}card-body{% endif %}"><small class="text-muted d-block">Still Receivable</small><h4 class="mb-0">UGX {{ outstanding_total|floatformat:0 }}</h4></div></div></div>
     </div>
 
-    <div class="card">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead><tr><th>Employee</th><th>What & Why</th><th>Intended Recovery</th><th>Approval / Issue</th><th>Salary-month Recovery</th><th>Balance / Action</th></tr></thead>
-                <tbody>
+    <div class="{% if request.user.is_manager %}manager-panel{% else %}card{% endif %}">
+        <div class="{% if request.user.is_manager %}table-responsive manager-register-region{% else %}table-responsive{% endif %}"{% if request.user.is_manager %} tabindex="0" role="region" aria-label="Salary advance register"{% endif %}>
+            <table class="{% if request.user.is_manager %}manager-register-table manager-responsive-register{% else %}table table-hover align-middle mb-0{% endif %}" role="table">{% if request.user.is_manager %}
+                    <caption class="visually-hidden">Salary advance register</caption>{% endif %}
+                <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Employee</th><th scope="col" role="columnheader">What & Why</th><th scope="col" role="columnheader">Intended Recovery</th><th scope="col" role="columnheader">Approval / Issue</th><th scope="col" role="columnheader">Salary-month Recovery</th><th scope="col" role="columnheader">Balance / Action</th></tr></thead>
+                <tbody role="rowgroup">
                     {% for advance in advances %}
-                    <tr>
-                        <td>
+                    <tr role="row">
+                        <td role="cell" class="manager-register-identity">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Employee</span>{% endif %}
                             <strong>{{ advance.worker.display_name }}</strong>
                             <div class="small text-muted">{{ advance.worker.staff_profile.employee_number|default:advance.worker.username }}</div>
                         </td>
-                        <td>
+                        <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">What &amp; Why</span>{% endif %}
                             <strong>{{ advance.title }}</strong>
                             <div class="small text-muted">{{ advance.details|truncatechars:120 }}</div>
                             <div class="mt-1">UGX {{ advance.advance_amount|floatformat:0 }}</div>
                         </td>
-                        <td>
+                        <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Intended Recovery</span>{% endif %}
                             {% if advance.advance_period_start %}{{ advance.advance_period_start|date:"M Y" }}{% else %}<span class="text-muted">Not stated</span>{% endif %}
                             {% if advance.advance_period_end and advance.advance_period_end != advance.advance_period_start %}<br>to {{ advance.advance_period_end|date:"M Y" }}{% endif %}
                         </td>
-                        <td>
+                        <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Approval / Issue</span>{% endif %}
                             <span class="badge {% if advance.status == 'MANAGER_APPROVED' %}bg-success{% elif advance.status == 'MANAGER_REJECTED' or advance.status == 'SUPERVISOR_REJECTED' %}bg-danger{% else %}bg-secondary{% endif %}">{{ advance.get_status_display }}</span>
                             {% if advance.advance_disbursed_on %}
                             <div class="small mt-1"><strong>Issued:</strong> {{ advance.advance_disbursed_on|date:"d M Y" }}</div>
@@ -53,7 +57,7 @@
                             <div class="small text-warning mt-1">Approved but not yet issued</div>
                             {% endif %}
                         </td>
-                        <td>
+                        <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Salary-month Recovery</span>{% endif %}
                             {% for allocation in advance.recovery_allocations %}
                             <div><strong>{{ allocation.salary_payment.period_month }}</strong> — UGX {{ allocation.amount|floatformat:0 }}</div>
                             {% empty %}
@@ -63,11 +67,12 @@
                                 {% else %}<span class="text-muted">Not allocated yet</span>{% endif %}
                             {% endfor %}
                         </td>
-                        <td>
+                        <td role="cell" class="manager-register-wide">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Balance / Action</span>{% endif %}
                             {% if advance.advance_disbursed_on %}
                             <div><strong>UGX {{ advance.advance_outstanding_amount|floatformat:0 }}</strong> outstanding</div>
                             {% elif advance.status == 'MANAGER_APPROVED' %}
-                            <form method="post" action="{% url 'disburse_salary_advance' advance.pk %}" class="d-grid gap-1" style="min-width: 220px;">
+                            {% if request.user.is_manager %}<details class="manager-disclosure"><summary>Record issue</summary>{% endif %}
+                            <form method="post" action="{% url 'disburse_salary_advance' advance.pk %}" class="{% if request.user.is_manager %}manager-form manager-action-form{% else %}d-grid gap-1{% endif %}">
                                 {% csrf_token %}
                                 <label class="small text-muted">Actual issue date</label>
                                 <input class="form-control form-control-sm" type="date" name="advance_disbursed_on" max="{{ today|date:'Y-m-d' }}" required>
@@ -76,13 +81,14 @@
                                     {% for value, label in advance_payment_method_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
                                 </select>
                                 <input class="form-control form-control-sm" name="advance_payment_reference" maxlength="120" placeholder="Receipt / transaction reference" required>
-                                <button class="btn btn-primary btn-sm" type="submit"><i class="bi bi-check2-circle me-1"></i>Record Issue</button>
+                                <button class="{% if request.user.is_manager %}manager-primary{% else %}btn btn-primary btn-sm{% endif %}" type="submit"><i class="bi bi-check2-circle me-1"></i>Record Issue</button>
                             </form>
+                            {% if request.user.is_manager %}</details>{% endif %}
                             {% else %}<span class="text-muted">No action available</span>{% endif %}
                         </td>
                     </tr>
                     {% empty %}
-                    <tr><td colspan="6" class="text-center text-muted py-4">No salary advances match this search.</td></tr>
+                    <tr role="row"><td role="cell" colspan="6" class="text-center text-muted py-4">{% if request.user.is_manager %}{% include "partials/manager_empty.html" with title="No salary advances match this search." compact=True only %}{% endif %}{% if not request.user.is_manager %}No salary advances match this search.{% endif %}</td></tr>
                     {% endfor %}
                 </tbody>
             </table>

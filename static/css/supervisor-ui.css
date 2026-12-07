@@ -366,7 +366,6 @@ body.supervisor-ui {
 
 .supervisor-ui .alert {
     border: 1px solid currentColor;
-    border-left-width: 4px;
     border-radius: 12px;
 }
 

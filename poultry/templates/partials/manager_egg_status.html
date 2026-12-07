@@ -1,0 +1,7 @@
+{% if record.status == "APPROVED" %}
+    {% include "partials/manager_status.html" with label="Approved" only %}
+{% elif record.status == "REJECTED" %}
+    {% include "partials/manager_status.html" with label="Rejected" tone="urgent" only %}
+{% else %}
+    {% include "partials/manager_status.html" with label="Pending" tone="watch" only %}
+{% endif %}

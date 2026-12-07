@@ -1,0 +1,5 @@
+<div class="manager-metric">
+    <dt>{{ label }}</dt>
+    <dd>{{ value|floatformat:"0g" }}{% if unit %} <span>{{ unit }}</span>{% endif %}</dd>
+    {% if note %}<dd class="manager-metric-note">{{ note }}</dd>{% endif %}
+</div>

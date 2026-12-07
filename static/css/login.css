@@ -1,36 +1,174 @@
-body {
+@font-face {
+    font-family: Manrope;
+    src: url('../fonts/manrope-latin-wght-normal.woff2') format('woff2');
+    font-weight: 200 800;
+    font-display: swap;
+}
+
+.login-page {
+    --login-canvas: #f6f5f0;
+    --login-surface: #fffefa;
+    --login-ink: #292b36;
+    --login-muted: #5f6270;
+    --login-line: #dedcd3;
+    --login-accent: #474f79;
+    --theme-border: var(--login-line);
+    --theme-text: var(--login-ink);
+    --theme-text-muted: var(--login-muted);
     margin: 0;
-    padding: 0;
-    font-family: 'Segoe UI', sans-serif;
-
-    background: linear-gradient(135deg, #1f3c88, #4b6cb7);
-    height: 100vh;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-height: 100dvh;
+    background: var(--login-canvas);
+    color: var(--login-ink);
+    font: 1rem/1.5 Manrope, system-ui, sans-serif;
 }
 
-.login-container {
+.login-page *, .login-page *::before, .login-page *::after {
+    box-sizing: border-box;
+}
+
+.login-layout {
+    display: grid;
+    width: 100%;
+    margin-inline: auto;
+}
+
+.login-panel {
+    display: grid;
+    align-items: start;
+    justify-items: center;
+    padding: clamp(2.5rem, 9dvh, 5rem) clamp(1.25rem, 4vw, 3.5rem) 3rem;
+    background: var(--login-surface);
+}
+
+.login-content { width: min(100%, 24rem); }
+
+.login-wordmark {
     display: flex;
-    justify-content: center;
     align-items: center;
-    height: 100%;
+    gap: 0.625rem;
+    margin-bottom: 2.25rem;
 }
 
-.login-card {
-    background: white;
-    padding: 40px;
-    width: 350px;
-    border-radius: 15px;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+.login-content h1 {
+    margin: 0 0 1.75rem;
+    font-size: clamp(1.75rem, 4vw, 2.375rem);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.055em;
 }
 
-.login-card h3 {
-    font-weight: bold;
+.login-field { margin-bottom: 1rem; }
+
+.login-field label {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 700;
 }
 
-.login-card input {
-    border-radius: 8px;
+.login-field input {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid #8b8992;
+    border-radius: 0.625rem;
+    background: var(--login-surface);
+    color: inherit;
+    font: inherit;
 }
 
-.login-card button {
-    border-radius: 8px;
-    padding: 10px;
+.login-password { position: relative; }
+.login-password input { padding-inline-end: 4.75rem; }
+
+.login-password button {
+    position: absolute;
+    inset-block: 0.125rem;
+    inset-inline-end: 0.125rem;
+    min-width: 4.25rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--login-accent);
+    font: 700 0.875rem/1.25 Manrope, system-ui, sans-serif;
+    cursor: pointer;
+}
+
+.login-password button:hover { background: #eceef7; }
+
+.login-submit {
+    width: 100%;
+    min-height: 3rem;
+    margin-top: 0.25rem;
+    padding: 0.625rem 1rem;
+    border: 0;
+    border-radius: 0.625rem;
+    background: var(--login-accent);
+    color: var(--login-surface);
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.login-submit:hover, .login-submit:active { background: #363e65; }
+
+.login-content :is(input, button):focus-visible {
+    outline: 2px solid var(--login-accent);
+    outline-offset: 2px;
+}
+
+.login-help {
+    margin: 1.25rem 0 0;
+    color: var(--login-muted);
+    font-size: 0.875rem;
+}
+
+.login-messages {
+    margin: 0 0 1.25rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.625rem;
+    background: #f5e6e2;
+    color: #883f39;
+    font-size: 0.875rem;
+    font-weight: 700;
+    list-style: none;
+}
+
+.login-messages li + li { margin-top: 0.375rem; }
+.login-photo { display: none; }
+.login-page .site-credit { margin-top: 0; padding: 0.75rem 1rem; }
+.login-page .site-credit__logo { width: 5.5rem; }
+
+@media (min-width: 768px) {
+    .login-layout {
+        grid-template-columns: 1fr 1.12fr;
+        align-self: center;
+        width: min(calc(100% - 3rem), 72rem);
+        min-height: 35rem;
+        margin-block: 2rem;
+        overflow: hidden;
+        border: 1px solid var(--login-line);
+        border-radius: 1.25rem;
+    }
+
+    .login-panel {
+        align-items: center;
+        padding-block: 2.5rem 3rem;
+    }
+
+    .login-photo {
+        position: relative;
+        display: block;
+        background: #e9dfcf;
+    }
+
+    .login-photo img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        padding: clamp(1rem, 2vw, 2rem);
+        object-fit: contain;
+    }
 }

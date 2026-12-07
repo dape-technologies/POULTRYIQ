@@ -1,0 +1,46 @@
+<section class="manager-panel" aria-labelledby="manager-stock-title">
+    <h2 id="manager-stock-title">Current stock</h2>
+    <div class="manager-record-list">
+        {% for item in inventory %}
+        <article class="manager-record" aria-labelledby="manager-stock-{{ item.item_id }}">
+            <div class="manager-stock-row">
+                <div>
+                    <h3 id="manager-stock-{{ item.item_id }}">{{ item.item }}</h3>
+                    <p>{{ item.category }}</p>
+                </div>
+                <div class="manager-stock-amount">
+                    <span class="manager-field-label">Available</span>
+                    <strong>{{ item.current_qty|floatformat:"-3g" }} {{ item.unit }}</strong>
+                </div>
+            </div>
+            {% if item.stock_in > 0 %}
+            <div class="manager-stock-indicator">
+                <meter min="0" max="100" value="{{ item.percent_left }}" aria-label="{{ item.item }} stock left as a share of received quantity"></meter>
+                <span>{% if item.current_qty > item.stock_in %}Above stock received{% else %}{{ item.percent_left }}% of stock received{% endif %}</span>
+            </div>
+            {% endif %}
+            {% if item.at_reorder_level %}
+                {% include "partials/manager_status.html" with label="At or below reorder level" tone="urgent" only %}
+            {% elif item.badge_class == 'stock-badge-low' %}
+                {% include "partials/manager_status.html" with label=item.status_label tone="urgent" only %}
+            {% elif item.badge_class == 'stock-badge-moderate' %}
+                {% include "partials/manager_status.html" with label=item.status_label tone="watch" only %}
+            {% else %}
+                {% include "partials/manager_status.html" with label=item.status_label only %}
+            {% endif %}
+            <details class="manager-disclosure">
+                <summary>Stock details</summary>
+                <dl class="manager-detail-values">
+                    <div><dt>Supplier</dt><dd>{{ item.supplier_name|default:"Not recorded" }}</dd></div>
+                    <div><dt>Unit price</dt><dd>{% if item.unit_price == None %}Not recorded{% else %}UGX {{ item.unit_price|floatformat:"2g" }}{% endif %}</dd></div>
+                    <div><dt>Expiry</dt><dd>{{ item.expiry_date|date:"j M Y"|default:"Not recorded" }}</dd></div>
+                    {% if item.reorder_level != None %}<div><dt>Reorder level</dt><dd>{{ item.reorder_level|floatformat:"-3g" }} {{ item.unit }}</dd></div>{% endif %}
+                </dl>
+            </details>
+        </article>
+        {% empty %}
+            {% include "partials/manager_empty.html" with title="No stock recorded" description="Record a purchase to add stock to this list." only %}
+        {% endfor %}
+    </div>
+    {% include "partials/pagination.html" %}
+</section>

@@ -1,0 +1,30 @@
+<section class="manager-panel" id="egg-production" aria-labelledby="egg-production-title">
+    <div class="manager-section-heading">
+        <div>
+            <h2 id="egg-production-title">Egg production</h2>
+            <p>Eggs collected from approved records</p>
+        </div>
+        <nav class="manager-segments" aria-label="Egg production period">
+            <a href="?period=7#egg-production"{% if egg_period == 7 %} aria-current="true"{% endif %}>7 days</a>
+            <a href="?period=30#egg-production"{% if egg_period == 30 %} aria-current="true"{% endif %}>30 days</a>
+        </nav>
+    </div>
+    {% if egg_series_has_records %}
+        <div class="manager-chart" hidden><canvas id="manager-egg-chart" aria-hidden="true"></canvas></div>
+        {{ egg_series|json_script:"manager-egg-series" }}
+        <details class="manager-disclosure">
+            <summary>View daily totals</summary>
+            <table class="manager-chart-data">
+                <caption class="visually-hidden">Approved egg collections for the last {{ egg_period }} days</caption>
+                <thead><tr><th scope="col">Date</th><th scope="col">Eggs collected</th></tr></thead>
+                <tbody>
+                {% for day in egg_series %}
+                    <tr><th scope="row"><time datetime="{{ day.date|date:'Y-m-d' }}">{{ day.date|date:"j M Y" }}</time></th><td>{% if day.total == None %}No approved record{% else %}{{ day.total|floatformat:"0g" }}{% endif %}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </details>
+    {% else %}
+        {% include "partials/manager_empty.html" with title="No approved egg records" description="Approved egg collections will appear here." only %}
+    {% endif %}
+</section>

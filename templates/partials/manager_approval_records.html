@@ -1,0 +1,90 @@
+{% for rec in records %}
+<article class="manager-record" aria-labelledby="manager-submission-{{ rec.pk }}">
+    <div class="manager-record-grid">
+        <div>
+            <h3 id="manager-submission-{{ rec.pk }}">{{ rec.batch.house.name|default:rec.batch.house.house_code }}</h3>
+            <p>{{ rec.batch.batch_code }}</p>
+            {% if rec.sickness_report_id %}
+                {% include "partials/manager_status.html" with label=rec.sickness_report.case_label tone="watch" only %}
+            {% endif %}
+        </div>
+        <div>
+            <span class="manager-field-label">Submitted by</span>
+            {% if kind == 'eggs' %}
+                <strong>{{ rec.collected_by.get_full_name|default:rec.collected_by.username }}</strong>
+            {% elif kind == 'mortality' %}
+                <strong>{{ rec.reported_by.get_full_name|default:rec.reported_by.username }}</strong>
+            {% else %}
+                <strong>{{ rec.recorded_by.get_full_name|default:rec.recorded_by.username }}</strong>
+            {% endif %}
+        </div>
+        <div>
+            <span class="manager-field-label">Record date</span>
+            <strong>{% if kind == 'eggs' %}{{ rec.collection_date|date:"j M Y" }}{% else %}{{ rec.record_date|date:"j M Y" }}{% endif %}</strong>
+        </div>
+        <div>
+            {% if kind == 'eggs' %}
+                <span class="manager-field-label">Collected</span><strong>{{ rec.eggs_collected }} eggs</strong>
+            {% elif kind == 'feed' %}
+                <span class="manager-field-label">Feed given</span><strong>{{ rec.quantity_kg|floatformat:"-3g" }} kg</strong>
+            {% elif kind == 'mortality' %}
+                <span class="manager-field-label">Deaths</span><strong>{{ rec.number_dead }}</strong>
+            {% else %}
+                <span class="manager-field-label">House cleaned</span><strong>{{ rec.house_cleaned|yesno:"Yes,No" }}</strong>
+            {% endif %}
+        </div>
+    </div>
+    <details class="manager-disclosure">
+        <summary>Submission details{% if rec.photos.all or rec.notes_audio %} and evidence{% endif %}</summary>
+        <div class="manager-record-details">
+            <dl class="manager-detail-values">
+                {% if kind == 'eggs' %}
+                    <div><dt>Submitted</dt><dd>{{ rec.collected_at|date:"j M Y H:i" }}</dd></div>
+                    <div><dt>Rejected eggs</dt><dd>{{ rec.eggs_rejected }}</dd></div>
+                    {% if rec.average_egg_weight_g %}<div><dt>Average weight</dt><dd>{{ rec.average_egg_weight_g|floatformat:1 }} g</dd></div>{% endif %}
+                {% elif kind == 'feed' %}
+                    <div><dt>Submitted</dt><dd>{{ rec.created_at|date:"j M Y H:i" }}</dd></div>
+                    <div><dt>Mixture</dt><dd>{{ rec.feed_mixture.name|default:rec.get_feed_type_display }}</dd></div>
+                    <div><dt>Time given</dt><dd>{{ rec.time_given|default:"Not recorded" }}</dd></div>
+                {% elif kind == 'mortality' %}
+                    <div><dt>Submitted</dt><dd>{{ rec.reported_at|date:"j M Y H:i" }}</dd></div>
+                    <div><dt>Cause</dt><dd>{{ rec.cause.name|default:"Unknown" }}</dd></div>
+                {% else %}
+                    <div><dt>Submitted</dt><dd>{{ rec.created_at|date:"j M Y H:i" }}</dd></div>
+                    <div><dt>Raked</dt><dd>{{ rec.house_raked|yesno:"Yes,No" }}</dd></div>
+                    <div><dt>Dusted</dt><dd>{{ rec.house_dusted|yesno:"Yes,No" }}</dd></div>
+                    <div><dt>Nipples washed</dt><dd>{{ rec.nipples_washed|yesno:"Yes,No" }}</dd></div>
+                    <div><dt>Disinfected</dt><dd>{{ rec.disinfection_done|yesno:"Yes,No" }}</dd></div>
+                    <div><dt>Water changed</dt><dd>{{ rec.water_changed|yesno:"Yes,No" }}</dd></div>
+                {% endif %}
+            </dl>
+            <div>
+                <h4>Worker notes</h4>
+                <p>{{ rec.notes|default:"No notes attached."|linebreaksbr }}</p>
+                {% if rec.photos.all %}
+                    <div class="photo-thumbnail-group" aria-label="Submission evidence">
+                        {% for photo in rec.photos.all %}
+                        <button type="button" class="photo-thumbnail" data-photo-preview
+                                data-photo-src="{{ photo.image.url }}" data-photo-group="{{ kind }}-{{ rec.pk }}"
+                                data-photo-title="Submission evidence{% if photo.task_key %}: {{ photo.task_key|capfirst }}{% endif %}"
+                                aria-label="Enlarge evidence photo {{ forloop.counter }}">
+                            <img src="{{ photo.image.url }}" alt="" loading="lazy">
+                        </button>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                {% if rec.notes_audio %}<a class="manager-text-link" href="{{ rec.notes_audio.url }}" target="_blank" rel="noopener">Voice note</a>{% endif %}
+            </div>
+        </div>
+    </details>
+    <div class="manager-inline-actions">
+        {% url route rec.pk as review_url %}
+        <button type="button" class="manager-secondary" data-bs-toggle="modal" data-bs-target="#approveModal"
+                data-action="approve" data-url="{{ review_url }}" data-label="{{ kind }} submission for {{ rec.batch.batch_code }}">Approve</button>
+        <button type="button" class="manager-secondary manager-danger" data-bs-toggle="modal" data-bs-target="#approveModal"
+                data-action="reject" data-url="{{ review_url }}" data-label="{{ kind }} submission for {{ rec.batch.batch_code }}">Reject</button>
+    </div>
+</article>
+{% empty %}
+    {% include "partials/manager_empty.html" with title="No pending submissions" description="New submissions for this record type will appear here." only %}
+{% endfor %}

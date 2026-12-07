@@ -476,7 +476,6 @@ body {
 /* ========== ALERTS ========== */
 .alert {
     border: none;
-    border-left: 4px solid;
     border-radius: 8px;
     padding: 12px 16px;
     font-size: 14px;
@@ -484,25 +483,21 @@ body {
 
 .alert-success {
     background-color: #d4edda;
-    border-left-color: var(--success-color);
     color: #155724;
 }
 
 .alert-danger {
     background-color: #f8d7da;
-    border-left-color: var(--danger-color);
     color: #721c24;
 }
 
 .alert-warning {
     background-color: #fff3cd;
-    border-left-color: var(--warning-color);
     color: #856404;
 }
 
 .alert-info {
     background-color: #d1ecf1;
-    border-left-color: var(--info-color);
     color: #0c5460;
 }
 

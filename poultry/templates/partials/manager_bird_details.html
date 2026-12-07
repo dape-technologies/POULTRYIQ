@@ -1,0 +1,19 @@
+<details class="manager-disclosure manager-register-details">
+    <summary>View details<span class="visually-hidden"> for {{ item.batch.batch_code }}</span></summary>
+    <dl class="manager-detail-values">
+        <div><dt>Breed</dt><dd>{{ item.batch.breed|default:"Not recorded" }}</dd></div>
+        <div class="manager-mobile-detail"><dt>Age</dt><dd>{{ item.batch.current_age_days }} days</dd></div>
+        <div><dt>Cycle progress</dt><dd>{{ item.cycle.progress_percent }}%</dd></div>
+        <div><dt>Cycle stages</dt><dd>{% for stage in item.cycle.segments %}{{ stage.label }}{% if stage.active %} (current){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</dd></div>
+        <div><dt>Initial birds</dt><dd>{{ item.batch.initial_quantity|floatformat:"0g" }}</dd></div>
+        <div><dt>Amount paid</dt><dd>{{ item.batch.amount_paid|default_if_none:0|floatformat:"0g" }} UGX</dd></div>
+        <div><dt>Predicted first lay</dt><dd>{{ item.batch.expected_lay_date|date:"j M Y"|default:"Not available" }}</dd></div>
+        <div><dt>Deaths</dt><dd>{{ item.total_deaths|floatformat:"0g" }}</dd></div>
+        <div><dt>Sick birds now</dt><dd>{{ item.current_sick_birds|floatformat:"0g" }}</dd></div>
+        <div><dt>Total sick cases</dt><dd>{{ item.total_sick_cases|floatformat:"0g" }}</dd></div>
+        <div><dt>Birds sold</dt><dd>{{ item.birds_sold|floatformat:"0g" }}</dd></div>
+        <div><dt>Eggs</dt><dd>{{ item.total_eggs|floatformat:"0g" }}</dd></div>
+        <div><dt>Workers</dt><dd>{% for worker in item.assigned_workers %}{{ worker.get_full_name|default:worker.username }}{% if not forloop.last %}, {% endif %}{% empty %}Unassigned{% endfor %}</dd></div>
+        <div><dt>Supervisors</dt><dd>{% for supervisor in item.assigned_supervisors %}{{ supervisor.get_full_name|default:supervisor.username }}{% if not forloop.last %}, {% endif %}{% empty %}Unassigned{% endfor %}</dd></div>
+    </dl>
+</details>

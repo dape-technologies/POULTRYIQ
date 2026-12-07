@@ -1,0 +1,84 @@
+<div class="manager-page">
+    {% url 'add_batch' as add_url %}
+    {% include "partials/manager_page_header.html" with title="Birds" description="Compare flock counts, ages, and production stages by batch." action_label="Add batch" action_url=add_url only %}
+
+    <form method="get" action="{% url 'birds' %}" class="manager-panel manager-filter-bar" aria-labelledby="manager-bird-filters">
+        <h2 id="manager-bird-filters">Filters</h2>
+        <div class="manager-filter-grid">
+            <div class="manager-filter-field">
+                <label for="manager-bird-cycle">Cycle</label>
+                <select id="manager-bird-cycle" name="cycle_filter" class="form-select">
+                    <option value="">All cycles</option>
+                    <option value="laying"{% if selected_cycle_filter == 'laying' %} selected{% endif %}>Laying</option>
+                    <option value="off_layers"{% if selected_cycle_filter == 'off_layers' %} selected{% endif %}>Off layers</option>
+                    <option value="closed_batch"{% if selected_cycle_filter == 'closed_batch' %} selected{% endif %}>Closed batch</option>
+                </select>
+            </div>
+            <div class="manager-filter-field">
+                <label for="manager-bird-breed">Breed</label>
+                <select id="manager-bird-breed" name="breed" class="form-select">
+                    <option value="">All breeds</option>
+                    {% for breed in breeds %}<option value="{{ breed }}"{% if selected_breed == breed %} selected{% endif %}>{{ breed }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="manager-filter-field">
+                <label for="manager-bird-status">Batch status</label>
+                <select id="manager-bird-status" name="status" class="form-select">
+                    <option value="">All statuses</option>
+                    <option value="ACTIVE"{% if selected_status == 'ACTIVE' %} selected{% endif %}>Active</option>
+                    <option value="CLOSED"{% if selected_status == 'CLOSED' %} selected{% endif %}>Closed</option>
+                </select>
+            </div>
+            <div class="manager-filter-field">
+                <label for="manager-bird-house">House</label>
+                <select id="manager-bird-house" name="house" class="form-select">
+                    <option value="">All houses</option>
+                    {% for house in houses %}<option value="{{ house.pk }}"{% if selected_house == house.pk|stringformat:"s" %} selected{% endif %}>{{ house.house_code }}</option>{% endfor %}
+                </select>
+            </div>
+        </div>
+        {% include "partials/manager_filter_actions.html" with clear_route="birds" only %}
+    </form>
+
+    <section class="manager-panel" aria-labelledby="manager-batches">
+        <h2 id="manager-batches">Flock batches</h2>
+        {% if batch_data %}
+        <div class="table-responsive manager-table-scroll" role="region" aria-labelledby="manager-batches" tabindex="0">
+            <table class="manager-register-table">
+                <thead><tr>
+                    <th scope="col">Batch</th><th scope="col">House</th><th scope="col">Age</th>
+                    <th scope="col">Live birds</th><th scope="col">Cycle</th><th scope="col">Details</th>
+                </tr></thead>
+                <tbody>
+                    {% for item in batch_data %}
+                    <tr>
+                        <th scope="row">{{ item.batch.batch_code }}<small>{{ item.batch.get_status_display }}</small></th>
+                        <td>{{ item.batch.house.name|default:item.batch.house.house_code }}</td>
+                        <td>{{ item.batch.current_age_days }} days</td>
+                        <td class="manager-table-number">{{ item.current_birds|floatformat:"0g" }}</td>
+                        <td>{% include "partials/manager_status.html" with label=item.cycle.label only %}</td>
+                        <td>{% include "partials/manager_bird_details.html" with item=item only %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="manager-mobile-records manager-record-list">
+            {% for item in batch_data %}
+            <article class="manager-record">
+                <div class="manager-record-grid">
+                    <div><h3>{{ item.batch.batch_code }}</h3><p>{{ item.batch.house.name|default:item.batch.house.house_code }}</p></div>
+                    <div><span class="manager-field-label">Live birds</span><strong>{{ item.current_birds|floatformat:"0g" }}</strong></div>
+                    <div><span class="manager-field-label">Cycle</span>{% include "partials/manager_status.html" with label=item.cycle.label only %}</div>
+                    <div><span class="manager-field-label">Batch status</span><strong>{{ item.batch.get_status_display }}</strong></div>
+                </div>
+                {% include "partials/manager_bird_details.html" with item=item only %}
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+            {% include "partials/manager_empty.html" with title="No batches found" description="Try changing or clearing the filters." only %}
+        {% endif %}
+        {% include "partials/pagination.html" %}
+    </section>
+</div>

@@ -234,6 +234,12 @@ gate currently runs Django's system and migration checks. Repair the tests, then
 add `python manage.py test` back to the workflow before treating it as a full CI
 quality gate.
 
+## Build frontend assets
+
+When you change the manager or investor Tailwind source or its templates, run
+`npm run build:css` and include both compiled stylesheets in the release.
+The deployment collects these checked-in assets with Django's `collectstatic`.
+
 ## Rollback
 
 In cPanel Terminal, find a known-good commit and deploy it temporarily:

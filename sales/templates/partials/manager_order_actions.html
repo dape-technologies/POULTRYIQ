@@ -1,0 +1,41 @@
+<div class="manager-order-actions">
+    {% if order.receivable.balance > 0 %}
+        <details class="manager-disclosure">
+            <summary>Record payment</summary>
+            <form method="post" class="manager-action-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="record_payment">
+                <input type="hidden" name="invoice_id" value="{{ order.pk }}">
+                <label>Amount (UGX)<input type="number" name="payment_amount" min="0.01" step="0.01" inputmode="decimal" class="form-control" required></label>
+                <label>Payment method
+                    <select name="payment_method" class="form-select">
+                        <option value="CASH">Cash</option><option value="MOMO">Mobile money</option>
+                        <option value="BANK">Bank</option><option value="OTHER">Other</option>
+                    </select>
+                </label>
+                <button class="manager-primary" type="submit">Save payment</button>
+            </form>
+        </details>
+    {% else %}
+        <details class="manager-disclosure">
+            <summary>Mark delivered</summary>
+            <form method="post" class="manager-action-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="deliver">
+                <input type="hidden" name="invoice_id" value="{{ order.pk }}">
+                <p>Confirm the customer has received this order.</p>
+                <button class="manager-primary" type="submit">Confirm delivery</button>
+            </form>
+        </details>
+    {% endif %}
+    <details class="manager-disclosure manager-danger-disclosure">
+        <summary>Cancel order</summary>
+        <form method="post" class="manager-action-form">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="cancel">
+            <input type="hidden" name="invoice_id" value="{{ order.pk }}">
+            <label>Reason for cancellation<input type="text" name="cancel_reason" class="form-control" required></label>
+            <button class="manager-secondary manager-danger" type="submit">Confirm cancellation</button>
+        </form>
+    </details>
+</div>

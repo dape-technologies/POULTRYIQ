@@ -1,0 +1,8 @@
+{% load static %}
+<div class="manager-empty{% if compact %} manager-empty-compact{% endif %}">
+    <img src="{% static 'images/manager-egg-tray.webp' %}" width="80" height="53" loading="lazy" alt="">
+    <div>
+        <strong>{{ title }}</strong>
+        {% if description %}<p>{{ description }}</p>{% endif %}
+    </div>
+</div>
