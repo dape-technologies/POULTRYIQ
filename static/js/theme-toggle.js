@@ -24,7 +24,8 @@
     }
 
     function getCurrentMode() {
-        return document.documentElement.getAttribute("data-theme-mode") || "system";
+        var mode = document.documentElement.getAttribute("data-theme-mode");
+        return modeOrder.includes(mode) ? mode : "system";
     }
 
     function setMode(mode) {
@@ -56,6 +57,9 @@
             button.setAttribute("aria-label", "Theme: " + labelMap[mode]);
             button.setAttribute("title", "Theme: " + labelMap[mode]);
         });
+        document.querySelectorAll("[data-theme-picker]").forEach(function (picker) {
+            picker.value = mode;
+        });
     }
 
     function getNextMode(mode) {
@@ -68,6 +72,11 @@
         document.querySelectorAll("[data-theme-toggle]").forEach(function (button) {
             button.addEventListener("click", function () {
                 setMode(getNextMode(getCurrentMode()));
+            });
+        });
+        document.querySelectorAll("[data-theme-picker]").forEach(function (picker) {
+            picker.addEventListener("change", function () {
+                if (modeOrder.includes(picker.value)) setMode(picker.value);
             });
         });
 

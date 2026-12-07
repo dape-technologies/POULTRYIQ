@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% block content %}
 
-<div class="container-fluid">
+<div class="{% if request.user.is_manager %}manager-page{% else %}container-fluid{% endif %}">
 
 <style>
 .stock-progress {
@@ -58,13 +58,22 @@
 }
 </style>
 
+{% if request.user.is_manager %}
+    {% include "partials/manager_page_header.html" with title="Inventory" description="Check current stock and record purchases." action_label="Record purchase" action_url="#manager-record-purchase" only %}
+{% else %}
 <h3 class="mb-4">
     <i class="bi bi-boxes me-2"></i>Inventory Management
 </h3>
+{% endif %}
 
-<div class="row g-4">
+<div class="{% if request.user.is_manager %}manager-inventory-grid{% else %}row g-4{% endif %}">
+{% if request.user.is_manager %}{% include "partials/manager_inventory_stock.html" %}{% endif %}
 
 <!-- ADD ITEM -->
+{% if request.user.is_manager %}
+<section class="manager-panel" id="manager-record-purchase" aria-labelledby="manager-purchase-title" tabindex="-1">
+    <h2 id="manager-purchase-title">Record purchase</h2>
+{% else %}
 <div class="col-lg-5">
 <div class="card">
 <div class="card-header">
@@ -72,9 +81,11 @@
 </div>
 
 <div class="card-body">
+{% endif %}
 <form method="POST" novalidate>
 {% csrf_token %}
 
+{% if request.user.is_manager %}<fieldset class="manager-form-section"><legend>Supplier and product</legend>{% endif %}
 <div class="row g-3 mb-3">
     <div class="col-md-4">
         <label for="category" class="form-label">
@@ -124,6 +135,7 @@
     </div>
 </div>
 <input type="hidden" id="item" name="item" value="{{ request.POST.item|default:'' }}">
+{% if request.user.is_manager %}</fieldset><fieldset class="manager-form-section"><legend>Quantity and price</legend>{% endif %}
 
 <div class="row g-3 mb-3">
     <div class="col-md-6">
@@ -155,6 +167,7 @@
     </div>
 </div>
 
+{% if request.user.is_manager %}</fieldset><fieldset class="manager-form-section"><legend>Payment</legend>{% endif %}
 <div class="mb-3">
     <label for="payment_method" class="form-label">
         <i class="bi bi-wallet2 me-1"></i>Payment Method
@@ -206,6 +219,7 @@
     </label>
     <input class="form-control" id="momo_receiving_number" name="momo_receiving_number" value="{{ request.POST.momo_receiving_number|default:'' }}" placeholder="+256...">
 </div>
+{% if request.user.is_manager %}</fieldset>{% endif %}
 
 <div class="mb-3">
     <label for="expiry_date" class="form-label">
@@ -215,12 +229,15 @@
 </div>
 
 <div class="d-grid">
-    <button class="btn btn-success" type="submit">
-        <i class="bi bi-check-circle me-2"></i>Save
+    <button class="{% if request.user.is_manager %}manager-primary{% else %}btn btn-success{% endif %}" type="submit">
+        <i class="bi bi-check-circle" aria-hidden="true"></i> {% if request.user.is_manager %}Save purchase{% else %}Save{% endif %}
     </button>
 </div>
 
 </form>
+{% if request.user.is_manager %}
+</section>
+{% else %}
 </div>
 </div>
 </div>
@@ -303,6 +320,7 @@
 {% include "partials/pagination.html" %}
 
 </div>
+{% endif %}
 
 </div>
 

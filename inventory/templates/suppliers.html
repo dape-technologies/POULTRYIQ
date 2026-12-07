@@ -1,28 +1,34 @@
 {% extends 'base.html' %}
 {% block content %}
 
-<div class="container-fluid">
+<div class="{% if request.user.is_manager %}manager-page manager-workflow-page{% else %}container-fluid{% endif %}">
 
-<div class="page-header-row mb-4">
-<h3>
-    <i class="bi bi-shop me-2"></i>Suppliers
-</h3>
-</div>
+{% if request.user.is_manager %}
+    {% include "partials/manager_page_header.html" with title="Suppliers" description="Manage suppliers, the products they provide, and their payment terms." action_label="Supplier directory" action_url="#supplier-directory" only %}
+{% else %}
+    <div class="page-header-row mb-4"><h3><i class="bi bi-shop me-2"></i>Suppliers</h3></div>
+{% endif %}
 
-<div class="row g-4">
+<div class="{% if request.user.is_manager %}manager-workflow-stack{% else %}row g-4{% endif %}">
 
 <!-- FORM -->
 <div class="col-12" id="supplier-form">
+{% if request.user.is_manager %}
+<details class="manager-panel manager-form-disclosure"{% if editing_supplier or request.method == "POST" %} open{% endif %}>
+    <summary>{% if editing_supplier %}Edit supplier{% else %}Add supplier{% endif %}</summary>
+{% else %}
 <div class="card">
 <div class="card-header">
     <i class="bi bi-{% if editing_supplier %}pencil-square{% else %}plus-circle{% endif %} me-2"></i>{% if editing_supplier %}Edit Supplier{% else %}Add Supplier{% endif %}
 </div>
+{% endif %}
 
-<div class="card-body">
-<form method="POST" novalidate>
+<div class="{% if request.user.is_manager %}manager-panel-body{% else %}card-body{% endif %}">
+<form method="POST" novalidate{% if request.user.is_manager %} class="manager-form"{% endif %}>
 {% csrf_token %}
 {% if editing_supplier %}<input type="hidden" name="supplier_id" value="{{ editing_supplier.pk }}">{% endif %}
 
+{% if request.user.is_manager %}<fieldset class="manager-form-section manager-form-group"><legend>Contact and registration</legend><div class="manager-field-grid">{% endif %}
 <div class="mb-3">
     <label for="name" class="form-label">
         <i class="bi bi-person me-1"></i>Supplier Name
@@ -52,6 +58,7 @@
     <input class="form-control" id="location" name="location" value="{{ form_values.location|default:'' }}" placeholder="City or address">
 </div>
 
+{% if request.user.is_manager %}</div></fieldset><fieldset class="manager-form-section manager-form-group"><legend>Payment terms</legend>{% endif %}
 <div class="mb-3">
     <label for="preferred_payment_method" class="form-label">
         <i class="bi bi-wallet2 me-1"></i>Preferred Mode of Payment
@@ -106,14 +113,17 @@
     <input class="form-control" id="momo_receiving_number" name="momo_receiving_number" value="{{ form_values.momo_receiving_number|default:'' }}" placeholder="+256...">
 </div>
 
+{% if request.user.is_manager %}</fieldset><fieldset class="manager-form-section manager-form-group"><legend>Products supplied</legend>{% endif %}
 <div class="mb-3">
+    {% if not request.user.is_manager %}
     <label class="form-label">
         <i class="bi bi-box me-1"></i>Products Supplied
     </label>
+    {% endif %}
     {% if product_groups %}
         <div class="input-group mb-2">
             <span class="input-group-text"><i class="bi bi-search"></i></span>
-            <input class="form-control" id="product_search" type="search" placeholder="Search products or categories">
+            <input class="form-control" id="product_search" type="search" aria-label="Search products or categories" placeholder="Search products or categories">
         </div>
         <div class="border rounded-3 p-2" style="max-height: 260px; overflow-y: auto;">
             {% for group in product_groups %}
@@ -162,7 +172,7 @@
                         <input class="form-control other-product-input" name="other_product_unit" value="{{ row.unit|default:'unit' }}">
                     </div>
                     <div class="col-md-2 d-grid">
-                        <button class="btn btn-outline-danger remove-other-product" type="button">
+                        <button class="{% if request.user.is_manager %}manager-secondary manager-danger remove-other-product{% else %}btn btn-outline-danger remove-other-product{% endif %}" type="button">
                             <i class="bi bi-trash me-1"></i>Remove
                         </button>
                     </div>
@@ -170,7 +180,7 @@
             </div>
             {% endfor %}
         </div>
-        <button class="btn btn-sm btn-outline-primary mt-2" id="addOtherProduct" type="button">
+        <button class="{% if request.user.is_manager %}manager-secondary mt-2{% else %}btn btn-sm btn-outline-primary mt-2{% endif %}" id="addOtherProduct" type="button">
             <i class="bi bi-plus-circle me-1"></i>Add another product
         </button>
     </div>
@@ -193,7 +203,7 @@
                     <input class="form-control other-product-input" name="other_product_unit" value="unit">
                 </div>
                 <div class="col-md-2 d-grid">
-                    <button class="btn btn-outline-danger remove-other-product" type="button"><i class="bi bi-trash me-1"></i>Remove</button>
+                    <button class="{% if request.user.is_manager %}manager-secondary manager-danger remove-other-product{% else %}btn btn-outline-danger remove-other-product{% endif %}" type="button"><i class="bi bi-trash me-1"></i>Remove</button>
                 </div>
             </div>
         </div>
@@ -201,50 +211,52 @@
     <div class="form-text">Selected products control what appears for this supplier during purchases.</div>
 </div>
 
-<div class="d-flex flex-wrap gap-2">
-    <button class="btn btn-primary" type="submit">
+{% if request.user.is_manager %}</fieldset>{% endif %}
+<div class="{% if request.user.is_manager %}manager-form-actions{% else %}d-flex flex-wrap gap-2{% endif %}">
+    <button class="{% if request.user.is_manager %}manager-primary{% else %}btn btn-primary{% endif %}" type="submit">
         <i class="bi bi-check-circle me-2"></i>{% if editing_supplier %}Update Supplier{% else %}Save{% endif %}
     </button>
-    {% if editing_supplier %}<a class="btn btn-outline-secondary" href="{% url 'suppliers' %}">Cancel</a>{% endif %}
+    {% if editing_supplier %}<a class="{% if request.user.is_manager %}manager-secondary{% else %}btn btn-outline-secondary{% endif %}" href="{% url 'suppliers' %}">Cancel</a>{% endif %}
 </div>
 
 </form>
 </div>
-</div>
+{% if request.user.is_manager %}</details>{% else %}</div>{% endif %}
 </div>
 
 <!-- LIST -->
-<div class="col-12">
-<div class="card">
-<div class="card-header">
+<div class="col-12" id="supplier-directory">
+<div class="{% if request.user.is_manager %}manager-panel{% else %}card{% endif %}">
+<div class="{% if request.user.is_manager %}manager-section-heading manager-panel-heading{% else %}card-header{% endif %}">
     <i class="bi bi-table me-2"></i>Supplier List
 </div>
-<div class="card-body">
+<div class="{% if request.user.is_manager %}manager-panel-body{% else %}card-body{% endif %}">
 
-<div class="table-responsive">
-<table class="table table-hover">
-<thead>
-<tr>
-<th>Name</th>
-<th>TIN</th>
-<th>Phone</th>
-<th>Location</th>
-<th>Products / Accounts</th>
-<th>Payment</th>
-<th>Credit Terms</th>
-<th>Actions</th>
+<div class="{% if request.user.is_manager %}table-responsive manager-register-region{% else %}table-responsive{% endif %}"{% if request.user.is_manager %} tabindex="0" role="region" aria-label="Supplier directory"{% endif %}>
+<table class="{% if request.user.is_manager %}manager-register-table manager-responsive-register{% else %}table table-hover{% endif %}" role="table">{% if request.user.is_manager %}
+                    <caption class="visually-hidden">Supplier directory</caption>{% endif %}
+<thead role="rowgroup">
+<tr role="row">
+<th scope="col" role="columnheader">Name</th>
+<th scope="col" role="columnheader">TIN</th>
+<th scope="col" role="columnheader">Phone</th>
+<th scope="col" role="columnheader">Location</th>
+<th scope="col" role="columnheader">Products / Accounts</th>
+<th scope="col" role="columnheader">Payment</th>
+<th scope="col" role="columnheader">Credit Terms</th>
+<th scope="col" role="columnheader">Actions</th>
 </tr>
 </thead>
 
-<tbody>
+<tbody role="rowgroup">
 
 {% for supplier in suppliers %}
-<tr>
-<td>{{ supplier.name }}</td>
-<td>{{ supplier.tin_number|default:"-" }}</td>
-<td>{{ supplier.phone|default:"-" }}</td>
-<td>{{ supplier.location|default:"-" }}</td>
-<td>
+<tr role="row">
+<td role="cell" class="manager-register-identity">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Name</span>{% endif %}{{ supplier.name }}</td>
+<td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">TIN</span>{% endif %}{{ supplier.tin_number|default:"-" }}</td>
+<td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Phone</span>{% endif %}{{ supplier.phone|default:"-" }}</td>
+<td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Location</span>{% endif %}{{ supplier.location|default:"-" }}</td>
+<td role="cell" class="manager-register-wide">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Products / Accounts</span><details class="manager-disclosure"><summary>View products</summary>{% endif %}
     {% for product in supplier.visible_supplied_products %}
         <span class="badge bg-light text-dark border">{{ product.name }}</span>
     {% empty %}
@@ -255,9 +267,11 @@
     {% if not supplier.visible_supplied_products and not supplier.other_supplied_products %}
         {{ supplier.product|default:"-" }}
     {% endif %}
+    {% if request.user.is_manager %}</details>{% endif %}
 </td>
-<td>{{ supplier.get_preferred_payment_method_display }}</td>
-<td>
+<td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Payment</span>{% endif %}{{ supplier.get_preferred_payment_method_display }}</td>
+<td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Payment terms</span>{% endif %}
+    {% if request.user.is_manager and supplier.preferred_payment_method != "Cash" %}<details class="manager-disclosure"><summary>View terms</summary>{% endif %}
     {% if supplier.preferred_payment_method == "Credit" %}
         {{ supplier.credit_period|default:"-" }}
         {% if supplier.credit_paid_upfront or supplier.credit_paid_upfront == 0 %}
@@ -273,16 +287,17 @@
     {% else %}
         -
     {% endif %}
+    {% if request.user.is_manager and supplier.preferred_payment_method != "Cash" %}</details>{% endif %}
 </td>
-<td>
-    <a class="btn btn-sm btn-outline-primary" href="{% url 'suppliers' %}?edit={{ supplier.pk }}#supplier-form">
+<td role="cell" class="manager-register-wide">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Actions</span>{% endif %}
+    <a class="{% if request.user.is_manager %}manager-secondary{% else %}btn btn-sm btn-outline-primary{% endif %}" href="{% url 'suppliers' %}?edit={{ supplier.pk }}#supplier-form">
         <i class="bi bi-pencil-square me-1"></i>Edit
     </a>
 </td>
 </tr>
 {% empty %}
-<tr>
-<td colspan="8" class="text-center text-muted py-3">No suppliers recorded yet.</td>
+<tr role="row">
+<td role="cell" colspan="8" class="text-center text-muted py-3">{% if request.user.is_manager %}{% include "partials/manager_empty.html" with title="No suppliers recorded yet." compact=True only %}{% endif %}{% if not request.user.is_manager %}No suppliers recorded yet.{% endif %}</td>
 </tr>
 {% endfor %}
 

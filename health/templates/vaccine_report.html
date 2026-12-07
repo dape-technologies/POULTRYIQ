@@ -1,13 +1,17 @@
 {% extends 'base.html' %}
 {% block content %}
 
-<div class="container-fluid">
+<div class="{% if request.user.is_manager %}manager-page manager-workflow-page{% else %}container-fluid{% endif %}">
 
+{% if request.user.is_manager %}
+{% include "partials/manager_page_header.html" with title="Vaccination records" description="Review scheduled and administered vaccinations." only %}
+{% include "partials/manager_vaccination_filters.html" with clear_route="vaccine_report" status_name="status" selected_status=f_status %}
+{% else %}
 <h3 class="mb-4"><i class="bi bi-capsule me-2"></i>Vaccination Records</h3>
 
 <!-- FILTER -->
-<div class="card mb-3">
-<div class="card-body py-2">
+<div class="{% if request.user.is_manager %}manager-panel mb-3{% else %}card mb-3{% endif %}">
+<div class="{% if request.user.is_manager %}manager-panel-body py-2{% else %}card-body py-2{% endif %}">
 <form method="GET" data-auto-filter="true" class="row g-2 align-items-end">
 
     <div class="col-md-3">
@@ -48,7 +52,7 @@
     </div>
 
     <div class="col-md-1">
-        <a href="{% url 'vaccine_report' %}" class="btn btn-outline-secondary btn-sm w-100 mt-3" title="Clear filters" aria-label="Clear filters">
+        <a href="{% url 'vaccine_report' %}" class="{% if request.user.is_manager %}manager-secondary w-100 mt-3{% else %}btn btn-outline-secondary btn-sm w-100 mt-3{% endif %}" title="Clear filters" aria-label="Clear filters">
             <i class="bi bi-x-circle"></i>
         </a>
     </div>
@@ -58,58 +62,60 @@
 </div>
 
 <!-- TABLE -->
-<div class="card">
-<div class="card-body p-0">
+{% endif %}
+<div class="{% if request.user.is_manager %}manager-panel{% else %}card{% endif %}">
+<div class="{% if request.user.is_manager %}manager-panel-body{% else %}card-body p-0{% endif %}">
 
-<div class="table-responsive">
-<table class="table table-hover table-striped mb-0">
+<div class="{% if request.user.is_manager %}table-responsive manager-register-region{% else %}table-responsive{% endif %}"{% if request.user.is_manager %} tabindex="0" role="region" aria-label="Vaccination records"{% endif %}>
+<table class="{% if request.user.is_manager %}manager-register-table manager-responsive-register{% else %}table table-hover table-striped mb-0{% endif %}" role="table">{% if request.user.is_manager %}
+                    <caption class="visually-hidden">Vaccination records</caption>{% endif %}
 
-<thead class="table-light">
-<tr>
-    <th>Scheduled Date</th>
-    <th>House</th>
-    <th>Batch</th>
-    <th>Vaccine</th>
-    <th>Brand</th>
-    <th>Dosage</th>
-    <th>Method</th>
-    <th>Vet</th>
-    <th>Status</th>
-    <th>Administered By</th>
+<thead role="rowgroup" class="{% if request.user.is_manager %}manager-register-head{% endif %}{% if not request.user.is_manager %}table-light{% endif %}">
+<tr role="row">
+    <th scope="col" role="columnheader">Scheduled Date</th>
+    <th scope="col" role="columnheader">House</th>
+    <th scope="col" role="columnheader">Batch</th>
+    <th scope="col" role="columnheader">Vaccine</th>
+    <th scope="col" role="columnheader">Brand</th>
+    <th scope="col" role="columnheader">Dosage</th>
+    <th scope="col" role="columnheader">Method</th>
+    <th scope="col" role="columnheader">Vet</th>
+    <th scope="col" role="columnheader">Status</th>
+    <th scope="col" role="columnheader">Administered By</th>
 </tr>
 </thead>
 
-<tbody>
+<tbody role="rowgroup">
 {% for s in schedules %}
-<tr>
-    <td>{{ s.scheduled_for|date:'d M Y' }}</td>
-    <td>
+<tr role="row">
+    <td role="cell" class="manager-register-identity">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Scheduled Date</span>{% endif %}{{ s.scheduled_for|date:'d M Y' }}</td>
+    <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">House</span>{% endif %}
         {% if s.house_ref %}
             <span class="badge bg-info text-dark">{{ s.house_ref.house_code }}</span>
         {% else %}
             <span class="text-muted">—</span>
         {% endif %}
     </td>
-    <td>
+    <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Batch</span>{% endif %}
         {% if s.batch %}
             <small>{{ s.batch.batch_code }}</small>
         {% else %}
             <span class="text-muted">—</span>
         {% endif %}
     </td>
-    <td><strong>{{ s.vaccine_name }}</strong></td>
-    <td>{{ s.brand|default:'—' }}</td>
-    <td>{{ s.dosage|default:'—' }}</td>
-    <td>{{ s.administration_mode|default:'—' }}</td>
-    <td>{{ s.vet_name|default:'—' }}</td>
-    <td>
+    <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Vaccine</span>{% endif %}<strong>{{ s.vaccine_name }}</strong></td>
+    <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Brand</span>{% endif %}{{ s.brand|default:'—' }}</td>
+    <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Dosage</span>{% endif %}{{ s.dosage|default:'—' }}</td>
+    <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Method</span>{% endif %}{{ s.administration_mode|default:'—' }}</td>
+    <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Vet</span>{% endif %}{{ s.vet_name|default:'—' }}</td>
+    <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Status</span>{% endif %}
         {% if s.status == 'ADMINISTERED' %}
             <span class="badge bg-success">Administered</span>
         {% else %}
             <span class="badge bg-secondary">Scheduled</span>
         {% endif %}
     </td>
-    <td>
+    <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Administered By</span>{% endif %}
         {% if s.administered_by %}
             {{ s.administered_by.get_full_name|default:s.administered_by.username }}
         {% else %}
@@ -118,8 +124,8 @@
     </td>
 </tr>
 {% empty %}
-<tr>
-    <td colspan="10" class="text-center text-muted py-4">No vaccination records found.</td>
+<tr role="row">
+    <td role="cell" colspan="10" class="text-center text-muted py-4">{% if request.user.is_manager %}{% include "partials/manager_empty.html" with title="No vaccination records found." compact=True only %}{% endif %}{% if not request.user.is_manager %}No vaccination records found.{% endif %}</td>
 </tr>
 {% endfor %}
 </tbody>

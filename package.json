@@ -2,8 +2,11 @@
   "name": "poultryiq",
   "private": true,
   "scripts": {
-    "build:css": "tailwindcss -i ./static/css/investor-tailwind-input.css -o ./static/css/investor-ui.css --minify",
-    "watch:css": "tailwindcss -i ./static/css/investor-tailwind-input.css -o ./static/css/investor-ui.css --watch"
+    "build:css": "npm run build:css:investor && npm run build:css:manager",
+    "build:css:investor": "tailwindcss -i ./static/css/investor-tailwind-input.css -o ./static/css/investor-ui.css --minify",
+    "build:css:manager": "tailwindcss -i ./static/css/manager-tailwind-input.css -o ./static/css/manager-ui.css --minify",
+    "watch:css": "tailwindcss -i ./static/css/investor-tailwind-input.css -o ./static/css/investor-ui.css --watch",
+    "watch:css:manager": "tailwindcss -i ./static/css/manager-tailwind-input.css -o ./static/css/manager-ui.css --watch"
   },
   "devDependencies": {
     "@fontsource-variable/manrope": "5.3.0",

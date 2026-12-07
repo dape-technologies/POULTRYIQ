@@ -1,0 +1,30 @@
+<form method="get" action="{% url clear_route %}" class="manager-panel manager-filter-bar" aria-labelledby="vaccination-filters">
+    <h2 id="vaccination-filters">Filters</h2>
+    <div class="manager-filter-grid">
+        <div class="manager-filter-field">
+            <label for="vaccine-filter">Vaccine name</label>
+            <input type="search" id="vaccine-filter" name="vaccine" value="{{ f_vaccine }}" class="form-control">
+        </div>
+        <div class="manager-filter-field">
+            <label for="vaccine-house-filter">House</label>
+            <select id="vaccine-house-filter" name="house" class="form-select">
+                <option value="">All houses</option>
+                {% for house in houses %}
+                <option value="{{ house.pk }}"{% if f_house == house.pk|stringformat:"s" %} selected{% endif %}>{{ house.house_code }}{% if house.name %} – {{ house.name }}{% endif %}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="manager-filter-field">
+            <label for="vaccine-status-filter">Status</label>
+            <select id="vaccine-status-filter" name="{{ status_name }}" class="form-select">
+                <option value="">All statuses</option>
+                {% for value, label in vac_status_choices %}
+                <option value="{{ value }}"{% if selected_status == value %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        {% include "partials/manager_filter_date.html" with name="date_from" label="From date" value=f_date_from only %}
+        {% include "partials/manager_filter_date.html" with name="date_to" label="To date" value=f_date_to only %}
+    </div>
+    {% include "partials/manager_filter_actions.html" with clear_route=clear_route only %}
+</form>

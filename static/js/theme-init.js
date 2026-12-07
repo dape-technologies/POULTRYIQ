@@ -8,6 +8,9 @@
     } catch (error) {
         preferredMode = defaultMode;
     }
+    if (!["light", "dark", "system"].includes(preferredMode)) {
+        preferredMode = defaultMode;
+    }
 
     var darkPreference = false;
     if (window.matchMedia) {

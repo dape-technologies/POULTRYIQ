@@ -1,0 +1,75 @@
+<div class="manager-page">
+    {% if manage_orders %}
+        {% url 'sales' as action_url %}
+        {% include "partials/manager_page_header.html" with title="Orders" description="Manage payments and deliveries for open orders." action_label="New order" action_url=action_url only %}
+    {% else %}
+        {% url 'orders' as action_url %}
+        {% include "partials/manager_page_header.html" with title="Available orders" description="Review orders awaiting delivery." action_label="Manage orders" action_url=action_url only %}
+    {% endif %}
+    <nav class="manager-segments manager-view-switch" aria-label="Order views">
+        <a href="{% url 'orderview' %}"{% if not manage_orders %} aria-current="page"{% endif %}>Available orders</a>
+        <a href="{% url 'orders' %}"{% if manage_orders %} aria-current="page"{% endif %}>Orders</a>
+    </nav>
+    <section class="manager-panel" aria-labelledby="manager-orders-summary">
+        <h2 id="manager-orders-summary">Order summary</h2>
+        <dl class="manager-metrics manager-workflow-metrics">
+            {% include "partials/manager_metric.html" with label="Pending orders" value=pending_orders_count only %}
+            {% include "partials/manager_metric.html" with label="Order value" value=pending_orders_total_value unit="UGX" only %}
+            {% include "partials/manager_metric.html" with label="Outstanding" value=pending_orders_outstanding_value unit="UGX" only %}
+            {% include "partials/manager_metric.html" with label="Overdue" value=pending_overdue_count only %}
+        </dl>
+    </section>
+    <section class="manager-panel" aria-labelledby="manager-open-orders">
+        <h2 id="manager-open-orders">Awaiting delivery</h2>
+        <div class="manager-record-list">
+            {% for order in pending_orders %}
+            <article class="manager-record" aria-labelledby="manager-order-{{ order.pk }}">
+                <div class="manager-record-grid">
+                    <div>
+                        <h3 id="manager-order-{{ order.pk }}">{{ order.customer.name|default:"Walk-in customer" }}</h3>
+                        <p>{{ order.invoice_no }}{% if order.customer_id %} · {{ order.customer.display_id }}{% endif %}</p>
+                    </div>
+                    <div><span class="manager-field-label">Delivery date</span><strong>{{ order.due_date|date:"j M Y"|default:"Not set" }}</strong></div>
+                    <div><span class="manager-field-label">Amount due</span><strong>UGX {{ order.receivable.balance|default_if_none:0|default:0|floatformat:"2g" }}</strong></div>
+                    <div>
+                        {% if order.receivable.balance > 0 %}
+                            {% if order.receivable.amount_paid > 0 %}
+                                {% include "partials/manager_status.html" with label="Part paid" tone="watch" only %}
+                            {% else %}
+                                {% include "partials/manager_status.html" with label="Awaiting payment" tone="watch" only %}
+                            {% endif %}
+                        {% else %}
+                            {% include "partials/manager_status.html" with label="Ready for delivery" only %}
+                        {% endif %}
+                    </div>
+                </div>
+                <details class="manager-disclosure">
+                    <summary>Items and payment details</summary>
+                    <div class="manager-record-details">
+                        <div>
+                            <h4>Order items</h4>
+                            <ul class="manager-item-list">
+                                {% for item in order.items.all %}
+                                <li><span>{{ item.product_name }}</span><strong>{{ item.qty_display }}</strong></li>
+                                {% empty %}
+                                <li>No items recorded</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        <dl class="manager-detail-values">
+                            <div><dt>Ordered</dt><dd>{{ order.invoice_date|date:"j M Y" }}</dd></div>
+                            <div><dt>Taken by</dt><dd>{{ order.created_by.get_full_name|default:order.created_by.username }}</dd></div>
+                            <div><dt>Total</dt><dd>UGX {{ order.total_amount|floatformat:"2g" }}</dd></div>
+                            <div><dt>Paid</dt><dd>UGX {{ order.receivable.amount_paid|default_if_none:0|default:0|floatformat:"2g" }}</dd></div>
+                        </dl>
+                    </div>
+                </details>
+                {% if manage_orders %}{% include "partials/manager_order_actions.html" with order=order %}{% endif %}
+            </article>
+            {% empty %}
+                {% include "partials/manager_empty.html" with title="No orders awaiting delivery" description="Open delivery orders will appear here." only %}
+            {% endfor %}
+        </div>
+    </section>
+    {% include "partials/pagination.html" %}
+</div>

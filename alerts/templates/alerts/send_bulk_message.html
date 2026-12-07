@@ -4,18 +4,18 @@
 {% block title %}Send Bulk Message - Poultry IQ{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
+<div class="{% if request.user.is_manager %}manager-page manager-workflow-page{% else %}container mt-4{% endif %}">
     <div class="row justify-content-center">
         <div class="col-md-8">
-            <div class="card">
-                <div class="card-header bg-info text-white">
-                    <h4 class="mb-0">
-                        <i class="fas fa-users"></i> Send Bulk Message
-                    </h4>
+            <div class="{% if request.user.is_manager %}manager-panel{% else %}card{% endif %}">
+                <div class="{% if request.user.is_manager %}manager-section-heading manager-panel-heading{% else %}card-header bg-info text-white{% endif %}">
+                    {% if request.user.is_manager %} <h1>{% else %}<h4 class="mb-0">{% endif %}
+                        {% if not request.user.is_manager %}<i class="fas fa-users"></i>{% endif %} Send Bulk Message
+                    {% if request.user.is_manager %}</h1>{% else %}</h4>{% endif %}
                 </div>
                 
-                <div class="card-body">
-                    <form method="post">
+                <div class="{% if request.user.is_manager %}manager-panel-body{% else %}card-body{% endif %}">
+                    <form method="post"{% if request.user.is_manager %} class="manager-form"{% endif %}>
                         {% csrf_token %}
                         
                         <div class="form-group mb-3">
@@ -28,9 +28,9 @@
                             <div class="border p-3" style="max-height: 250px; overflow-y: auto;">
                                 {% for house in houses %}
                                     <div class="form-check">
-                                        <input type="checkbox" name="houses" value="{{ house.id }}" 
-                                               id="house_{{ house.id }}" class="form-check-input">
-                                        <label for="house_{{ house.id }}" class="form-check-label">
+                                        <input type="checkbox" name="houses" value="{{ house.pk }}"
+                                               id="house_{{ house.pk }}" class="form-check-input">
+                                        <label for="house_{{ house.pk }}" class="form-check-label">
                                             <strong>{{ house.name }}</strong>
                                             {% if house.house_type %}
                                                 <small class="text-muted">({{ house.get_house_type_display }})</small>
@@ -68,10 +68,10 @@
                         </div>
                         
                         <div class="form-group">
-                            <button type="submit" class="btn btn-info">
+                            <button type="submit" class="{% if request.user.is_manager %}manager-primary{% else %}btn btn-info{% endif %}">
                                 <i class="fas fa-envelope"></i> Send to All Selected
                             </button>
-                            <a href="{% url 'alerts:inbox' %}" class="btn btn-secondary">
+                            <a href="{% url 'alerts:inbox' %}" class="{% if request.user.is_manager %}manager-secondary{% else %}btn btn-secondary{% endif %}">
                                 Cancel
                             </a>
                         </div>
@@ -80,11 +80,11 @@
             </div>
             
             <!-- Info Card -->
-            <div class="card mt-4">
-                <div class="card-header">
+            <div class="{% if request.user.is_manager %}manager-panel mt-4{% else %}card mt-4{% endif %}">
+                <div class="{% if request.user.is_manager %}manager-section-heading manager-panel-heading{% else %}card-header{% endif %}">
                     <h6 class="mb-0"><i class="fas fa-broadcast-tower"></i> About Bulk Messages</h6>
                 </div>
-                <div class="card-body small">
+                <div class="{% if request.user.is_manager %}manager-panel-body small{% else %}card-body small{% endif %}">
                     <p><strong>Use cases:</strong></p>
                     <ul>
                         <li>Farm-wide announcements (system maintenance, new procedures)</li>

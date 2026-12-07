@@ -1,5 +1,8 @@
 {% extends 'base.html' %}
 {% block content %}
+{% if request.user.is_manager %}
+    {% include "partials/manager_orders.html" %}
+{% else %}
 
 <style>
     .orders-view-wrap {
@@ -210,4 +213,5 @@
     {% include "partials/pagination.html" %}
 </div>
 
+{% endif %}
 {% endblock %}

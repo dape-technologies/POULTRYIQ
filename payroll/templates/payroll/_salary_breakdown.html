@@ -1,0 +1,9 @@
+<dl class="manager-detail-values">
+    <div><dt>PAYE</dt><dd>{{ record.paye_tax|floatformat:"0g" }}</dd></div>
+    <div><dt>NSSF</dt><dd>{{ record.nssf_employee|floatformat:"0g" }}</dd></div>
+    <div><dt>Local service tax</dt><dd>{{ record.lst_deduction|floatformat:"0g" }}</dd></div>
+    <div><dt>Advances deducted</dt><dd>{{ record.advances_deducted|floatformat:"0g" }}</dd></div>
+    {% if show_bonus %}
+        <div><dt>Bonus</dt><dd>{{ record.bonus_amount|floatformat:"0g" }}</dd></div>
+    {% endif %}
+</dl>

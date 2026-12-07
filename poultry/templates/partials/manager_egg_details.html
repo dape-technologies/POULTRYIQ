@@ -1,0 +1,11 @@
+<details class="manager-disclosure manager-register-details">
+    <summary>View details<span class="visually-hidden"> for {{ record.batch.house.house_code }} on {{ record.collection_date|date:"j M Y" }}</span></summary>
+    <dl class="manager-detail-values">
+        <div><dt>Breed</dt><dd>{{ record.batch.breed|default:"Not recorded" }}</dd></div>
+        <div class="manager-mobile-detail"><dt>Rejected</dt><dd>{{ record.eggs_rejected|floatformat:"0g" }}</dd></div>
+        <div class="manager-mobile-detail"><dt>Net good eggs</dt><dd>{{ record.net_good_eggs|floatformat:"0g" }}</dd></div>
+        <div><dt>Average weight</dt><dd>{% if record.average_egg_weight_g != None %}{{ record.average_egg_weight_g|floatformat:1 }} g{% else %}Not recorded{% endif %}</dd></div>
+        <div><dt>Collected by</dt><dd>{{ record.collected_by.get_full_name|default:record.collected_by.username }}</dd></div>
+        <div><dt>Reviewed by</dt><dd>{% if record.reviewed_by %}{{ record.reviewed_by.get_full_name|default:record.reviewed_by.username }}{% else %}Not reviewed{% endif %}</dd></div>
+    </dl>
+</details>

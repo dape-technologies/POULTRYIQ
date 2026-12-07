@@ -13,7 +13,8 @@
     <!-- Custom CSS -->
     <link rel="stylesheet" href="{% static 'css/auth.css' %}">
     <link rel="stylesheet" href="{% static 'css/brand-footer.css' %}?v=2">
-    <link rel="stylesheet" href="{% static 'css/interaction-feedback.css' %}?v=1">
+    <link rel="stylesheet" href="{% static 'css/poultry-brand.css' %}">
+    <link rel="stylesheet" href="{% static 'css/interaction-feedback.css' %}?v=2">
 </head>
 <body class="auth-page">
 
@@ -22,10 +23,7 @@
         <!-- Left Side - Branding -->
         <div class="auth-branding">
             <div class="branding-content">
-                <div class="logo-circle">
-                    <i class="bi bi-graph-up-arrow"></i>
-                </div>
-                <h1>PoultryIQ</h1>
+                <h1 class="poultry-wordmark">{% include 'includes/poultry_mark.html' %}PoultryIQ</h1>
                 <p>Professional Poultry Farm Management</p>
                 <div class="features">
                     <div class="feature-item">

@@ -13,6 +13,7 @@ from .models import (
     InventoryTransaction,
     Item,
     ItemCategory,
+    ReorderRule,
     Store,
     Supplier,
     SupplierProduct,
@@ -129,8 +130,13 @@ class StoreOutTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Moderate")
-        self.assertContains(response, "60.000")
-        self.assertContains(response, "60% left")
+        self.assertContains(response, "60 kg")
+        self.assertContains(response, "60% of stock received")
+        self.assertContains(response, 'value="60" aria-label="Layer Feed stock left as a share of received quantity"')
+
+        ReorderRule.objects.create(store=self.store, item=self.item, minimum_level=20, reorder_level=60)
+        response = self.client.get(reverse("inventory_management"))
+        self.assertContains(response, "At or below reorder level")
 
     def test_inventory_form_orders_fields_and_prefills_product_data(self):
         account_type = AccountType.objects.create(

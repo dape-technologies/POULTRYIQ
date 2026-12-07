@@ -31,7 +31,6 @@
     color: var(--worker-green-strong);
     background: #eaf2fb;
     border: 1px solid #c5d8ed;
-    border-left: 4px solid var(--worker-green);
     box-shadow: none;
 }
 

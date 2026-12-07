@@ -1,56 +1,57 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="container-fluid">
+<div class="{% if request.user.is_manager %}manager-page manager-workflow-page{% else %}container-fluid{% endif %}">
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-        <h3><i class="bi bi-person-vcard me-2"></i>Staff Profiles</h3>
+        {% if request.user.is_manager %} <h1>{% else %}<h3>{% endif %}{% if not request.user.is_manager %}<i class="bi bi-person-vcard me-2"></i>{% endif %}Staff Profiles{% if request.user.is_manager %}</h1>{% else %}</h3>{% endif %}
     </div>
 
-    <form method="get" class="card mb-3">
-        <div class="card-body">
+    <form method="get" class="{% if request.user.is_manager %}manager-form {% endif %} {% if request.user.is_manager %}manager-panel mb-3{% else %}card mb-3{% endif %}">
+        <div class="{% if request.user.is_manager %}manager-panel-body{% else %}card-body{% endif %}">
             <div class="row g-2 align-items-end">
                 <div class="col-md-9">
                     <label class="form-label" for="staffSearch">Search Staff</label>
                     <input id="staffSearch" class="form-control" type="search" name="q" value="{{ q }}" placeholder="Search by name, phone, email, employee number, or job title">
                 </div>
                 <div class="col-md-3 d-flex gap-2">
-                    <button class="btn btn-primary flex-fill" type="submit"><i class="bi bi-search me-1"></i>Search</button>
-                    {% if q %}<a class="btn btn-light" href="{% url 'staff_profiles' %}">Clear</a>{% endif %}
+                    <button class="{% if request.user.is_manager %}manager-primary flex-fill{% else %}btn btn-primary flex-fill{% endif %}" type="submit"><i class="bi bi-search me-1"></i>Search</button>
+                    {% if q %}<a class="{% if request.user.is_manager %}manager-secondary{% else %}btn btn-light{% endif %}" href="{% url 'staff_profiles' %}">Clear</a>{% endif %}
                 </div>
             </div>
         </div>
     </form>
 
-    <div class="card">
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle">
-                    <thead>
-                        <tr>
-                            <th>Staff</th>
-                            <th>Role</th>
-                            <th>Job Title</th>
-                            <th>Contact</th>
-                            <th>Monthly Salary</th>
-                            <th>Status</th>
-                            <th>Action</th>
+    <div class="{% if request.user.is_manager %}manager-panel{% else %}card{% endif %}">
+        <div class="{% if request.user.is_manager %}manager-panel-body{% else %}card-body{% endif %}">
+            <div class="{% if request.user.is_manager %}table-responsive manager-register-region{% else %}table-responsive{% endif %}"{% if request.user.is_manager %} tabindex="0" role="region" aria-label="Staff directory"{% endif %}>
+                <table class="{% if request.user.is_manager %}manager-register-table manager-responsive-register{% else %}table table-hover align-middle{% endif %}" role="table">{% if request.user.is_manager %}
+                    <caption class="visually-hidden">Staff directory</caption>{% endif %}
+                    <thead role="rowgroup">
+                        <tr role="row">
+                            <th scope="col" role="columnheader">Staff</th>
+                            <th scope="col" role="columnheader">Role</th>
+                            <th scope="col" role="columnheader">Job Title</th>
+                            <th scope="col" role="columnheader">Contact</th>
+                            <th scope="col" role="columnheader">Monthly Salary</th>
+                            <th scope="col" role="columnheader">Status</th>
+                            <th scope="col" role="columnheader">Action</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody role="rowgroup">
                         {% for user in staff_users %}
-                        <tr>
-                            <td><strong>{{ user.display_name }}</strong><div class="small text-muted">{{ user.staff_profile.employee_number|default:user.username }}</div></td>
-                            <td>{{ user.role.name|default:"-" }}</td>
-                            <td>{{ user.staff_profile.job_title|default:"-" }}</td>
-                            <td>{{ user.phone_number|default:"-" }}<div class="small text-muted">{{ user.email|default:"" }}</div></td>
-                            <td>UGX {{ user.staff_profile.monthly_salary|default:0|floatformat:0 }}</td>
-                            <td><span class="badge bg-success">{{ user.staff_profile.get_employment_status_display|default:"Active" }}</span></td>
-                            <td>
-                                <a class="btn btn-sm btn-primary" href="{% url 'staff_profile_detail' user.pk %}">View</a>
-                                <a class="btn btn-sm btn-warning" href="{% url 'edit_staff_profile' user.pk %}">Edit</a>
+                        <tr role="row">
+                            <td role="cell" class="manager-register-identity">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Staff</span>{% endif %}<strong>{{ user.display_name }}</strong><div class="small text-muted">{{ user.staff_profile.employee_number|default:user.username }}</div></td>
+                            <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Role</span>{% endif %}{{ user.role.name|default:"-" }}</td>
+                            <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Job Title</span>{% endif %}{{ user.staff_profile.job_title|default:"-" }}</td>
+                            <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Contact</span>{% endif %}{{ user.phone_number|default:"-" }}<div class="small text-muted">{{ user.email|default:"" }}</div></td>
+                            <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Monthly Salary</span>{% endif %}UGX {{ user.staff_profile.monthly_salary|default:0|floatformat:0 }}</td>
+                            <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Status</span>{% endif %}<span class="badge bg-success">{{ user.staff_profile.get_employment_status_display|default:"Active" }}</span></td>
+                            <td role="cell" class="manager-register-wide">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Action</span>{% endif %}
+                                <a class="{% if request.user.is_manager %}manager-primary{% else %}btn btn-sm btn-primary{% endif %}" href="{% url 'staff_profile_detail' user.pk %}">View</a>
+                                <a class="{% if request.user.is_manager %}manager-secondary{% else %}btn btn-sm btn-warning{% endif %}" href="{% url 'edit_staff_profile' user.pk %}">Edit</a>
                             </td>
                         </tr>
                         {% empty %}
-                        <tr><td colspan="7" class="text-center text-muted py-3">No staff profiles found.</td></tr>
+                        <tr role="row"><td role="cell" colspan="7" class="text-center text-muted py-3">{% if request.user.is_manager %}{% include "partials/manager_empty.html" with title="No staff profiles found." compact=True only %}{% endif %}{% if not request.user.is_manager %}No staff profiles found.{% endif %}</td></tr>
                         {% endfor %}
                     </tbody>
                 </table>

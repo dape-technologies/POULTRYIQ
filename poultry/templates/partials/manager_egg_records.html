@@ -1,0 +1,73 @@
+<div class="manager-page">
+    {% include "partials/manager_page_header.html" with title="Egg collection" description="Review production and approval status by house." only %}
+
+    <form method="get" action="{% url 'eggrec' %}" class="manager-panel manager-filter-bar" aria-labelledby="manager-egg-filters">
+        <h2 id="manager-egg-filters">Filters</h2>
+        <div class="manager-filter-grid">
+            {% include "partials/manager_filter_date.html" with name="date" label="Collection date" value=f_date error=date_error only %}
+            <div class="manager-filter-field">
+                <label for="manager-egg-house">House</label>
+                <select id="manager-egg-house" name="house" class="form-select">
+                    <option value="">All houses</option>
+                    {% for house in houses %}<option value="{{ house.pk }}"{% if f_house == house.pk|stringformat:"s" %} selected{% endif %}>{{ house.house_code }}{% if house.name %} · {{ house.name }}{% endif %}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="manager-filter-field">
+                <label for="manager-egg-breed">Breed</label>
+                <select id="manager-egg-breed" name="breed" class="form-select">
+                    <option value="">All breeds</option>
+                    {% for breed in breeds %}<option value="{{ breed }}"{% if f_breed == breed %} selected{% endif %}>{{ breed }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="manager-filter-field">
+                <label for="manager-egg-status">Approval status</label>
+                <select id="manager-egg-status" name="status" class="form-select">
+                    <option value="">All statuses</option>
+                    {% for value, label in approval_statuses %}<option value="{{ value }}"{% if f_status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select>
+            </div>
+        </div>
+        {% include "partials/manager_filter_actions.html" with clear_route="eggrec" only %}
+    </form>
+
+    {% if not date_error %}
+    <section class="manager-panel" aria-labelledby="manager-egg-register">
+        <h2 id="manager-egg-register">Collection records</h2>
+        {% if records %}
+        <div class="table-responsive manager-table-scroll" role="region" aria-labelledby="manager-egg-register" tabindex="0">
+            <table class="manager-register-table">
+                <thead><tr><th scope="col">Date</th><th scope="col">House</th><th scope="col">Collected</th><th scope="col">Rejected</th><th scope="col">Net good eggs</th><th scope="col">Status</th><th scope="col">Details</th></tr></thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <th scope="row">{{ record.collection_date|date:"j M Y" }}</th>
+                        <td>{{ record.batch.house.house_code }}</td>
+                        <td class="manager-table-number">{{ record.eggs_collected|floatformat:"0g" }}</td>
+                        <td class="manager-table-number">{{ record.eggs_rejected|floatformat:"0g" }}</td>
+                        <td class="manager-table-number">{{ record.net_good_eggs|floatformat:"0g" }}</td>
+                        <td>{% include "partials/manager_egg_status.html" with record=record only %}</td>
+                        <td>{% include "partials/manager_egg_details.html" with record=record only %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="manager-mobile-records manager-record-list">
+            {% for record in records %}
+            <article class="manager-record">
+                <div class="manager-record-grid">
+                    <div><h3>{{ record.batch.house.house_code }}</h3><p>{{ record.collection_date|date:"j M Y" }}</p></div>
+                    <div><span class="manager-field-label">Eggs collected</span><strong>{{ record.eggs_collected|floatformat:"0g" }}</strong></div>
+                    <div><span class="manager-field-label">Approval status</span>{% include "partials/manager_egg_status.html" with record=record only %}</div>
+                </div>
+                {% include "partials/manager_egg_details.html" with record=record only %}
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+            {% include "partials/manager_empty.html" with title="No egg collections found" description="Try changing or clearing the filters." only %}
+        {% endif %}
+        {% include "partials/pagination.html" %}
+    </section>
+    {% endif %}
+</div>

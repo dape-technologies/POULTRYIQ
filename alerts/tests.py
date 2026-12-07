@@ -4,6 +4,7 @@ from django.contrib.auth import get_user_model
 from django.urls import reverse
 from .models import Alert, AlertType, AlertTemplate, AlertSchedule
 from accounts.models import Role
+from poultry.models import PoultryHouse
 
 User = get_user_model()
 
@@ -147,3 +148,20 @@ class AlertSendViewTests(TestCase):
         self.assertEqual(alert.sender, self.manager)
         self.assertEqual(alert.receiver, self.worker)
         self.assertEqual(alert.alert_type.code, AlertType.AlertTypeCode.DIRECT)
+
+    def test_bulk_message_uses_the_selected_house_primary_key(self):
+        house = PoultryHouse.objects.create(house_code='HSE-BULK', name='Bulk test house', capacity=50)
+        self.worker.houses.add(house)
+        self.client.force_login(self.manager)
+        url = reverse('alerts:send_bulk_message')
+
+        self.assertContains(self.client.get(url), f'name="houses" value="{house.pk}"')
+        response = self.client.post(url, {
+            'houses': [house.pk],
+            'title': 'House update',
+            'message': 'Check the water supply.',
+            'priority': Alert.Priority.MEDIUM,
+        })
+
+        self.assertRedirects(response, reverse('alerts:inbox'))
+        self.assertEqual(Alert.objects.get(title='House update').receiver, self.worker)

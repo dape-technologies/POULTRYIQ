@@ -24,7 +24,7 @@ from accounting.models import ChartOfAccount
 from poultry.models import PoultryBatch
 from poultryiq.pagination import paginate
 from .credit_alerts import create_credit_payment_alerts
-from .models import InventoryRequisition, InventoryTransaction, Item, ItemCategory, Store, Supplier, SupplierProduct
+from .models import InventoryRequisition, InventoryTransaction, Item, ItemCategory, ReorderRule, Store, Supplier, SupplierProduct
 
 
 DEFAULT_ITEM_CATEGORIES = [
@@ -924,6 +924,14 @@ def inventory_management(request):
 
     inventory_rows = _build_inventory_rows(store)
     page_obj, querystring = paginate(request, inventory_rows, per_page=20)
+    if request.user.is_manager:
+        reorder_levels = dict(ReorderRule.objects.filter(
+            store=store, alerts_enabled=True, item_id__in=[row["item_id"] for row in page_obj],
+        ).values_list("item_id", "reorder_level"))
+        for row in page_obj:
+            level = reorder_levels.get(row["item_id"])
+            row["reorder_level"] = level
+            row["at_reorder_level"] = level is not None and row["current_qty"] <= level
 
     return render(
         request,

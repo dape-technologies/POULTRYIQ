@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% block content %}
 
-<div class="container-fluid">
+<div class="{% if request.user.is_manager %}manager-page manager-workflow-page{% else %}container-fluid{% endif %}">
 
 <style>
 .store-status {
@@ -49,24 +49,28 @@
 }
 </style>
 
-<div class="page-header-row mb-4">
-<h3>
-    <i class="bi bi-box-arrow-up me-2"></i>Store
-</h3>
-</div>
+{% if request.user.is_manager %}
+    {% include "partials/manager_page_header.html" with title="Store requests" description="Issue items from available stock and review past withdrawals." only %}
+{% else %}
+    <div class="page-header-row mb-4"><h3><i class="bi bi-box-arrow-up me-2"></i>Store</h3></div>
+{% endif %}
 
-<div class="row g-4">
+<div class="{% if request.user.is_manager %}manager-workflow-stack{% else %}row g-4{% endif %}">
 
-<div class="col-lg-4">
-<div class="card">
-<div class="card-header">
+<div class="{% if not request.user.is_manager %}col-lg-4{% endif %}">
+<div class="{% if request.user.is_manager %}manager-panel{% else %}card{% endif %}">
+<div class="{% if request.user.is_manager %}manager-section-heading manager-panel-heading{% else %}card-header{% endif %}">
     <i class="bi bi-clipboard-minus me-2"></i>Record Store Out
 </div>
 
-<div class="card-body">
-<form method="POST" novalidate>
+<div class="{% if request.user.is_manager %}manager-panel-body{% else %}card-body{% endif %}">
+<form method="POST" novalidate{% if request.user.is_manager %} class="manager-form"{% endif %}>
 {% csrf_token %}
 
+{% if request.user.is_manager %}
+    {% if not available_rows %}{% include "partials/manager_empty.html" with title="No stock is available to issue." compact=True only %}{% endif %}
+    <fieldset class="manager-form-section manager-form-group"><legend>Stock and quantity</legend><div class="manager-field-grid">
+{% endif %}
 <div class="mb-3">
     <label for="tx_date" class="form-label">
         <i class="bi bi-calendar-event me-1"></i>Date
@@ -96,11 +100,12 @@
         <i class="bi bi-collection me-1"></i>Quantity Taken
     </label>
     <div class="input-group">
-        <input class="form-control" id="quantity" name="quantity" value="{{ form_data.quantity }}" type="number" min="0" step="0.001" required {% if not available_rows %}disabled{% endif %}>
+        <input class="form-control" id="quantity" name="quantity" value="{{ form_data.quantity }}" type="number" min="0" step="0.001" aria-describedby="stockHint unitLabel" required {% if not available_rows %}disabled{% endif %}>
         <span class="input-group-text" id="unitLabel">Unit</span>
     </div>
 </div>
 
+{% if request.user.is_manager %}</div></fieldset><fieldset class="manager-form-section manager-form-group"><legend>Withdrawal details</legend><div class="manager-field-grid">{% endif %}
 <div class="mb-3">
     <label for="batch" class="form-label">
         <i class="bi bi-egg me-1"></i>Batch
@@ -129,8 +134,9 @@
     <textarea class="form-control" id="notes" name="notes" rows="3" placeholder="Purpose or remarks">{{ form_data.notes }}</textarea>
 </div>
 
-<div class="d-grid">
-    <button class="btn btn-success" type="submit" {% if not available_rows %}disabled{% endif %}>
+{% if request.user.is_manager %}</div></fieldset>{% endif %}
+<div class="{% if request.user.is_manager %}manager-form-actions{% else %}d-grid{% endif %}">
+    <button class="{% if request.user.is_manager %}manager-primary{% else %}btn btn-success{% endif %}" type="submit" {% if not available_rows %}disabled{% endif %}>
         <i class="bi bi-check-circle me-2"></i>Save
     </button>
 </div>
@@ -140,29 +146,43 @@
 </div>
 </div>
 
-<div class="col-lg-8">
-<div class="card mb-4">
-<div class="card-header">
+<div class="{% if not request.user.is_manager %}col-lg-8{% endif %}">
+<div class="{% if request.user.is_manager %}manager-panel mb-4{% else %}card mb-4{% endif %}">
+<div class="{% if request.user.is_manager %}manager-section-heading manager-panel-heading{% else %}card-header{% endif %}">
     <i class="bi bi-boxes me-2"></i>Available Stock
 </div>
-<div class="card-body">
-<div class="table-responsive">
-<table class="table table-hover align-middle">
-<thead>
-<tr>
-<th>Item</th>
-<th>Category</th>
-<th>Available</th>
-<th>Status</th>
+<div class="{% if request.user.is_manager %}manager-panel-body{% else %}card-body{% endif %}">
+<div class="{% if request.user.is_manager %}table-responsive manager-register-region{% else %}table-responsive{% endif %}"{% if request.user.is_manager %} tabindex="0" role="region" aria-label="Available stock"{% endif %}>
+<table class="{% if request.user.is_manager %}manager-register-table manager-responsive-register{% else %}table table-hover align-middle{% endif %}" role="table">{% if request.user.is_manager %}
+                    <caption class="visually-hidden">Available stock</caption>{% endif %}
+<thead role="rowgroup">
+<tr role="row">
+<th scope="col" role="columnheader">Item</th>
+<th scope="col" role="columnheader">Category</th>
+<th scope="col" role="columnheader">Available</th>
+<th scope="col" role="columnheader">Status</th>
 </tr>
 </thead>
-<tbody>
+<tbody role="rowgroup">
 {% for row in available_rows %}
-<tr>
-<td><i class="bi bi-box-seam me-2"></i>{{ row.item }}</td>
-<td>{{ row.category }}</td>
-<td><strong>{{ row.current_qty|floatformat:3 }}</strong> {{ row.unit }}</td>
-<td>
+<tr role="row">
+<td role="cell" class="manager-register-identity">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Item</span>{% endif %}<i class="bi bi-box-seam me-2"></i>{{ row.item }}</td>
+<td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Category</span>{% endif %}{{ row.category }}</td>
+<td role="cell" class="manager-register-number">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Available</span>{% endif %}<strong>{{ row.current_qty|floatformat:3 }}</strong> {{ row.unit }}</td>
+<td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Status</span>{% endif %}
+    {% if request.user.is_manager %}
+        {% if row.badge_class == "stock-badge-low" %}
+            {% include "partials/manager_status.html" with label=row.status_label tone="urgent" only %}
+        {% elif row.badge_class == "stock-badge-moderate" %}
+            {% include "partials/manager_status.html" with label=row.status_label tone="watch" only %}
+        {% else %}
+            {% include "partials/manager_status.html" with label=row.status_label only %}
+        {% endif %}
+        <div class="manager-stock-indicator">
+            <meter min="0" max="100" value="{{ row.percent_left }}" aria-label="{{ row.item }} stock remaining"></meter>
+            <span>{{ row.percent_left }}%</span>
+        </div>
+    {% else %}
     <div class="store-status">
         <div class="stock-status-meta small mb-1">
             <span class="stock-badge {{ row.badge_class }}">{{ row.status_label }}</span>
@@ -172,11 +192,12 @@
             <div class="progress-bar {{ row.progress_class }}" style="width: {{ row.percent_left }}%"></div>
         </div>
     </div>
+    {% endif %}
 </td>
 </tr>
 {% empty %}
-<tr>
-<td colspan="4" class="text-center text-muted py-3">No stock available.</td>
+<tr role="row">
+<td role="cell" colspan="4" class="text-center text-muted py-3">{% if request.user.is_manager %}{% include "partials/manager_empty.html" with title="No stock available." compact=True only %}{% endif %}{% if not request.user.is_manager %}No stock available.{% endif %}</td>
 </tr>
 {% endfor %}
 </tbody>
@@ -185,36 +206,37 @@
 </div>
 </div>
 
-<div class="card">
-<div class="card-header">
+<div class="{% if request.user.is_manager %}manager-panel{% else %}card{% endif %}">
+<div class="{% if request.user.is_manager %}manager-section-heading manager-panel-heading{% else %}card-header{% endif %}">
     <i class="bi bi-clock-history me-2"></i>Store Out Records
 </div>
-<div class="card-body">
-<div class="table-responsive">
-<table class="table table-hover align-middle">
-<thead>
-<tr>
-<th>Date</th>
-<th>Item</th>
-<th>Quantity</th>
-<th>Batch</th>
-<th>Taken By / Reference</th>
-<th>Recorded By</th>
+<div class="{% if request.user.is_manager %}manager-panel-body{% else %}card-body{% endif %}">
+<div class="{% if request.user.is_manager %}table-responsive manager-register-region{% else %}table-responsive{% endif %}"{% if request.user.is_manager %} tabindex="0" role="region" aria-label="Stock issue history"{% endif %}>
+<table class="{% if request.user.is_manager %}manager-register-table manager-responsive-register{% else %}table table-hover align-middle{% endif %}" role="table">{% if request.user.is_manager %}
+                    <caption class="visually-hidden">Stock issue history</caption>{% endif %}
+<thead role="rowgroup">
+<tr role="row">
+<th scope="col" role="columnheader">Date</th>
+<th scope="col" role="columnheader">Item</th>
+<th scope="col" role="columnheader">Quantity</th>
+<th scope="col" role="columnheader">Batch</th>
+<th scope="col" role="columnheader">Taken By / Reference</th>
+<th scope="col" role="columnheader">Recorded By</th>
 </tr>
 </thead>
-<tbody>
+<tbody role="rowgroup">
 {% for record in stock_out_records %}
-<tr>
-<td>{{ record.tx_date }}</td>
-<td>{{ record.item.name }}</td>
-<td><strong>{{ record.quantity|floatformat:3 }}</strong> {{ record.item.unit }}</td>
-<td>{{ record.batch.batch_code|default:"-" }}</td>
-<td>{{ record.reference|default:"-" }}</td>
-<td>{{ record.created_by.display_name|default:record.created_by.username }}</td>
+<tr role="row">
+<td role="cell" class="manager-register-identity">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Date</span>{% endif %}{{ record.tx_date }}</td>
+<td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Item</span>{% endif %}{{ record.item.name }}</td>
+<td role="cell" class="manager-register-number">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Quantity</span>{% endif %}<strong>{{ record.quantity|floatformat:3 }}</strong> {{ record.item.unit }}</td>
+<td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Batch</span>{% endif %}{{ record.batch.batch_code|default:"-" }}</td>
+<td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Taken By / Reference</span>{% endif %}{{ record.reference|default:"-" }}</td>
+<td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Recorded By</span>{% endif %}{{ record.created_by.display_name|default:record.created_by.username }}</td>
 </tr>
 {% empty %}
-<tr>
-<td colspan="6" class="text-center text-muted py-3">No store out records yet.</td>
+<tr role="row">
+<td role="cell" colspan="6" class="text-center text-muted py-3">{% if request.user.is_manager %}{% include "partials/manager_empty.html" with title="No store out records yet." compact=True only %}{% endif %}{% if not request.user.is_manager %}No store out records yet.{% endif %}</td>
 </tr>
 {% endfor %}
 </tbody>

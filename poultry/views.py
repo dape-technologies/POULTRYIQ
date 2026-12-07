@@ -5,7 +5,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
-from django.db.models import Avg, Count, DecimalField, Max, Q, Sum, Value
+from django.db.models import Avg, Count, DecimalField, F, Max, Q, Sum, Value
 from django.db.models.functions import Coalesce
 from django.http import JsonResponse
 from django.utils.timezone import is_naive, localdate, localtime, make_aware, now
@@ -124,7 +124,7 @@ def dashboard(request):
 
         return redirect(get_post_login_redirect(request.user))
 
-    today = date.today()
+    today = localdate()
     current_time = now()
 
     active_batches = PoultryBatch.objects.filter(status=PoultryBatch.Status.ACTIVE)
@@ -135,10 +135,18 @@ def dashboard(request):
         ).aggregate(total=Sum("number_dead"))["total"] or 0
         total_birds += max(batch_bird_count(batch), 0)
 
-    eggs_today = egg_collection.objects.filter(
-        collection_date=today,
+    egg_period = 30 if request.GET.get("period") == "30" else 7
+    egg_period_start = today - timedelta(days=egg_period - 1)
+    daily_eggs = dict(egg_collection.objects.filter(
+        collection_date__range=(egg_period_start, today),
         status=ApprovalStatus.APPROVED,
-    ).aggregate(total=Sum("eggs_collected"))["total"] or 0
+    ).values("collection_date").annotate(total=Sum("eggs_collected")).values_list("collection_date", "total"))
+    egg_dates = [egg_period_start + timedelta(days=offset) for offset in range(egg_period)]
+    egg_series = [
+        {"date": day, "total": daily_eggs.get(day)}
+        for day in egg_dates
+    ]
+    eggs_today = daily_eggs.get(today, 0)
 
     eggs_stock = _build_product_stock()["eggs"]
 
@@ -240,6 +248,9 @@ def dashboard(request):
         "active_batches_count": active_batches.count(),
         "active_houses_count": PoultryHouse.objects.filter(is_active=True).count(),
         "eggs_today": eggs_today,
+        "egg_period": egg_period,
+        "egg_series": egg_series,
+        "egg_series_has_records": bool(daily_eggs),
         "eggs_in_stock_display": eggs_stock["available_display"],
         "feed_used_today": feed_used_today,
         "feed_stock": feed_stock,
@@ -2802,19 +2813,24 @@ def login(request):
 def eggrec(request):
     records = egg_collection.objects.select_related(
         "batch__house", "collected_by", "reviewed_by"
-    ).filter(sickness_report__isnull=True)
+    ).filter(sickness_report__isnull=True).annotate(
+        net_good_eggs=F("eggs_collected") - F("eggs_rejected"),
+    )
 
     # filters
     f_date = request.GET.get("date", "").strip()
     f_house = request.GET.get("house", "").strip()
     f_status = request.GET.get("status", "").strip()
     f_breed = request.GET.get("breed", "").strip()
+    date_error = ""
 
     if f_date:
         try:
             records = records.filter(collection_date=date.fromisoformat(f_date))
         except ValueError:
-            pass
+            if request.user.is_manager:
+                date_error = "Enter a valid collection date."
+                records = records.none()
     if f_house:
         records = records.filter(batch__house__pk=f_house)
     if f_status:
@@ -2839,6 +2855,7 @@ def eggrec(request):
         "houses": houses,
         "breeds": breeds,
         "f_date": f_date,
+        "date_error": date_error,
         "f_house": f_house,
         "f_status": f_status,
         "f_breed": f_breed,

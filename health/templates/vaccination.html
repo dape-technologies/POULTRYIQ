@@ -31,30 +31,42 @@
 
 {% block content %}
 
-<div class="container-fluid">
+<div class="{% if request.user.is_manager %}manager-page manager-workflow-page{% else %}container-fluid{% endif %}">
 
-<h3 class="mb-4">
-    <i class="bi bi-capsule me-2"></i>Vaccination Scheduler
-</h3>
+{% if request.user.is_manager %}
+    {% url 'vaccine_report' as report_url %}
+    {% include "partials/manager_page_header.html" with title="Vaccination scheduler" description="Schedule vaccinations by house and record when they are administered." action_label="Vaccination report" action_url=report_url only %}
+{% else %}
+    <h3 class="mb-4"><i class="bi bi-capsule me-2"></i>Vaccination Scheduler</h3>
+{% endif %}
 
-<div class="row g-4">
+<div class="{% if request.user.is_manager %}manager-workflow-stack{% else %}row g-4{% endif %}">
 
 <!-- FORM -->
-<div class="col-lg-4">
+<div class="{% if not request.user.is_manager %}col-lg-4{% endif %}">
+{% if request.user.is_manager %}
+<details class="manager-panel manager-form-disclosure"{% if request.method == "POST" %} open{% endif %}>
+    <summary>Schedule vaccination</summary>
+{% else %}
 <div class="card">
 <div class="card-header">
     <i class="bi bi-plus-circle me-2"></i>Schedule Vaccination
 </div>
+{% endif %}
 
-<div class="card-body">
-<form method="POST" novalidate>
+<div class="{% if request.user.is_manager %}manager-panel-body{% else %}card-body{% endif %}">
+<form method="POST" novalidate{% if request.user.is_manager %} class="manager-form"{% endif %}>
 {% csrf_token %}
 <input type="hidden" name="form_action" value="create_schedule">
 
+{% if request.user.is_manager %}<fieldset class="manager-form-section manager-form-group"><legend>Schedule and flock</legend><div class="manager-field-grid">{% endif %}
 <div class="mb-3">
-    <label for="scheduled_date" class="form-label"><i class="bi bi-calendar me-1"></i>Schedule vaccination Date</label>
-    <input type="date" id="scheduled_date" name="scheduled_date" class="form-control" required>
-    <input type="time" id="scheduled_time" name="scheduled_time" class="form-control mt-2" placeholder="Optional time">
+    <label for="scheduled_date" class="form-label">Scheduled date</label>
+    <input type="date" id="scheduled_date" name="scheduled_date" value="{{ request.POST.scheduled_date|default:'' }}" class="form-control" required>
+</div>
+<div class="mb-3">
+    <label for="scheduled_time" class="form-label">Time (optional)</label>
+    <input type="time" id="scheduled_time" name="scheduled_time" value="{{ request.POST.scheduled_time|default:'' }}" class="form-control">
 </div>
 
 <div class="mb-3">
@@ -62,61 +74,65 @@
     <select id="house" name="house" class="form-select" required>
         <option value="">-- Select house --</option>
         {% for h in houses %}
-        <option value="{{ h.pk }}">{{ h.name|default:h.house_code }}</option>
+        <option value="{{ h.pk }}"{% if request.POST.house == h.pk|stringformat:"s" %} selected{% endif %}>{{ h.name|default:h.house_code }}</option>
         {% endfor %}
     </select>
 </div>
-
-
-
+{% if request.user.is_manager %}</div></fieldset><fieldset class="manager-form-section manager-form-group"><legend>Vaccine and administration</legend><div class="manager-field-grid">{% endif %}
 <div class="mb-3">
     <label for="vaccine_name" class="form-label"><i class="bi bi-capsule me-1"></i>Vaccine Name</label>
-    <input type="text" id="vaccine_name" name="vaccine_name" placeholder="input the name of the vaccine" class="form-control" required>
+    <input type="text" id="vaccine_name" name="vaccine_name" value="{{ request.POST.vaccine_name|default:'' }}" class="form-control" required>
 </div>
 
 <div class="mb-3">
     <label for="brand" class="form-label"><i class="bi bi-box-seam me-1"></i>Brand</label>
-    <input type="text" id="brand" name="brand" placeholder="Vaccination brand name" class="form-control">
+    <input type="text" id="brand" name="brand" value="{{ request.POST.brand|default:'' }}" class="form-control">
 </div>
 
 <div class="mb-3">
     <label for="dosage" class="form-label"><i class="bi bi-eyedropper me-1"></i>Dosage</label>
-    <input type="text" id="dosage" name="dosage" placeholder="Dosage amount eg 2mls, 2 drops etc" class="form-control">
+    <input type="text" id="dosage" name="dosage" value="{{ request.POST.dosage|default:'' }}" class="form-control">
 </div>
 
 <div class="mb-3">
     <label for="administration_mode" class="form-label"><i class="bi bi-hand-index me-1"></i>Administration Mode</label>
-    <input type="text" id="administration_mode" name="administration_mode" placeholder="Administration mode eg:put in water, eyedrop etc" class="form-control">
+    <input type="text" id="administration_mode" name="administration_mode" value="{{ request.POST.administration_mode|default:'' }}" class="form-control">
 </div>
 
 <div class="mb-3">
     <label for="frequency_days" class="form-label"><i class="bi bi-repeat me-1"></i>Frequency (days, optional)</label>
-    <input type="number" id="frequency_days" name="frequency_days" placeholder="number of times the vaccine has to be administered" class="form-control" min="1">
+    <input type="number" id="frequency_days" name="frequency_days" value="{{ request.POST.frequency_days|default:'' }}" class="form-control" min="1">
 </div>
 
 <div class="mb-3">
     <label for="vet_name" class="form-label"><i class="bi bi-person-badge me-1"></i>Vet</label>
-    <input type="text" id="vet_name" name="vet_name" placeholder="Vet name" class="form-control">
+    <input type="text" id="vet_name" name="vet_name" value="{{ request.POST.vet_name|default:'' }}" class="form-control">
 </div>
 
 <div class="mb-3">
     <label for="brand_expiry_date" class="form-label"><i class="bi bi-calendar-x me-1"></i>Brand Expiry Date</label>
-    <input type="date" id="brand_expiry_date"  name="brand_expiry_date" placeholder="Vaccine expiry date" class="form-control">
+    <input type="date" id="brand_expiry_date" name="brand_expiry_date" value="{{ request.POST.brand_expiry_date|default:'' }}" class="form-control">
 </div>
 
-<div class="d-grid">
-    <button class="btn btn-success" type="submit"><i class="bi bi-check-circle me-2"></i>Save</button>
+{% if request.user.is_manager %}</div></fieldset>{% endif %}
+<div class="{% if request.user.is_manager %}manager-form-actions{% else %}d-grid{% endif %}">
+    <button class="{% if request.user.is_manager %}manager-primary{% else %}btn btn-success{% endif %}" type="submit">Save schedule</button>
 </div>
 
 </form>
 </div>
-</div>
+{% if request.user.is_manager %}</details>{% else %}</div>{% endif %}
 </div>
 
 <!-- TABLE -->
-<div class="col-lg-8">
+<div class="{% if not request.user.is_manager %}col-lg-8{% endif %}">
 
 <!-- Filter bar -->
+{% if request.user.is_manager %}
+<div class="mb-3">
+{% include "partials/manager_vaccination_filters.html" with clear_route="vaccination" status_name="vac_status" selected_status=f_vac_status %}
+</div>
+{% else %}
 <div class="card mb-3">
 <div class="card-body py-2">
 <form method="GET" data-auto-filter="true" class="row g-2 align-items-end">
@@ -153,7 +169,7 @@
         <input type="date" name="date_to" value="{{ f_date_to }}" class="form-control form-control-sm">
     </div>
     <div class="col-md-1">
-        <a href="{% url 'vaccination' %}" class="btn btn-outline-secondary btn-sm w-100 mt-3" title="Clear filters" aria-label="Clear filters">
+        <a href="{% url 'vaccination' %}" class="{% if request.user.is_manager %}manager-secondary w-100 mt-3{% else %}btn btn-outline-secondary btn-sm w-100 mt-3{% endif %}" title="Clear filters" aria-label="Clear filters">
             <i class="bi bi-x-circle"></i>
         </a>
     </div>
@@ -161,40 +177,42 @@
 </div>
 </div>
 
-<div class="card">
-<div class="card-header">
+{% endif %}
+<div class="{% if request.user.is_manager %}manager-panel{% else %}card{% endif %}">
+<div class="{% if request.user.is_manager %}manager-section-heading manager-panel-heading{% else %}card-header{% endif %}">
     <i class="bi bi-table me-2"></i>Vaccination Records
 </div>
-<div class="card-body">
+<div class="{% if request.user.is_manager %}manager-panel-body{% else %}card-body{% endif %}">
 
-<div class="table-responsive vaccination-records-scroll">
-<table class="table table-hover vaccination-table">
+<div class="{% if request.user.is_manager %}table-responsive manager-register-region{% else %}table-responsive vaccination-records-scroll{% endif %}"{% if request.user.is_manager %} tabindex="0" role="region" aria-label="Vaccination schedule"{% endif %}>
+<table class="{% if request.user.is_manager %}manager-register-table manager-responsive-register{% else %}table table-hover vaccination-table{% endif %}" role="table">{% if request.user.is_manager %}
+                    <caption class="visually-hidden">Vaccination schedule</caption>{% endif %}
 
-<thead>
-<tr>
-<th>Date</th>
-<th>House</th>
-<th>Vaccine</th>
-<th>Dosage</th>
-<th>Method</th>
-<th>Vet</th>
-<th>Status</th>
-<th class="text-end">Action</th>
+<thead role="rowgroup">
+<tr role="row">
+<th scope="col" role="columnheader">Date</th>
+<th scope="col" role="columnheader">House</th>
+<th scope="col" role="columnheader">Vaccine</th>
+<th scope="col" role="columnheader">Dosage</th>
+<th scope="col" role="columnheader">Method</th>
+<th scope="col" role="columnheader">Vet</th>
+<th scope="col" role="columnheader">Status</th>
+<th scope="col" role="columnheader" class="text-end">Action</th>
 </tr>
 </thead>
 
-<tbody>
+<tbody role="rowgroup">
 {% for s in schedules %}
-<tr>
-    <td>{{ s.scheduled_for|date:'d M Y H:i' }}</td>
-    <td><span class="badge bg-info">{{ s.house_ref.name|default:s.house_ref.house_code }}</span>
+<tr role="row">
+    <td role="cell" class="manager-register-identity">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Date</span>{% endif %}{{ s.scheduled_for|date:'d M Y H:i' }}</td>
+    <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">House</span>{% endif %}<span class="badge bg-info">{{ s.house_ref.name|default:s.house_ref.house_code }}</span>
         {% if s.batch %}<small class="d-block text-muted">{{ s.batch.batch_code }}</small>{% endif %}
     </td>
-    <td class="vaccine-cell">{{ s.vaccine_name }} <small class="text-muted">{{ s.brand }}</small></td>
-    <td>{{ s.dosage|default:'-' }}</td>
-    <td>{{ s.administration_mode|default:'-' }}</td>
-    <td>{{ s.vet_name|default:'-' }}</td>
-    <td>
+    <td role="cell" class="vaccine-cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Vaccine</span>{% endif %}{{ s.vaccine_name }} <small class="text-muted">{{ s.brand }}</small></td>
+    <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Dosage</span>{% endif %}{{ s.dosage|default:'-' }}</td>
+    <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Method</span>{% endif %}{{ s.administration_mode|default:'-' }}</td>
+    <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Vet</span>{% endif %}{{ s.vet_name|default:'-' }}</td>
+    <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Status</span>{% endif %}
         {% if s.status == s.Status.ADMINISTERED %}
             <span class="badge bg-success">Administered</span>
         {% else %}
@@ -207,14 +225,14 @@
             {% endif %}
         {% endif %}
     </td>
-    <td class="text-end">
+    <td role="cell" class="manager-register-wide text-end">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Action</span>{% endif %}
         {% if s.status == s.Status.SCHEDULED %}
-            <form method="POST" class="d-inline">
+            <form method="POST" class="{% if request.user.is_manager %}manager-form manager-action-form{% else %}d-inline{% endif %}">
                 {% csrf_token %}
                 <input type="hidden" name="form_action" value="mark_administered">
                 <input type="hidden" name="schedule_id" value="{{ s.pk }}">
-                <input type="number" name="number_vaccinated" min="0" placeholder="# vaccinated" class="form-control d-inline w-auto me-2">
-                <button class="btn btn-sm btn-primary" type="submit" {% if not s.is_due %}disabled{% endif %}>Mark Administered</button>
+                <input type="number" name="number_vaccinated" min="0" placeholder="# vaccinated" aria-label="Number vaccinated" class="{% if request.user.is_manager %}form-control{% else %}form-control d-inline w-auto me-2{% endif %}">
+                <button class="{% if request.user.is_manager %}manager-primary{% else %}btn btn-sm btn-primary{% endif %}" type="submit" {% if not s.is_due %}disabled{% endif %}>Mark Administered</button>
             </form>
         {% else %}
             <small class="text-muted">{{ s.administered_at|date:'d M Y H:i' }} by {{ s.administered_by.get_full_name|default:s.administered_by.username }}</small>
@@ -222,7 +240,7 @@
     </td>
 </tr>
 {% empty %}
-<tr><td colspan="8" class="text-center text-muted py-4">No vaccination schedules found.</td></tr>
+<tr role="row"><td role="cell" colspan="8" class="text-center text-muted py-4">{% if request.user.is_manager %}{% include "partials/manager_empty.html" with title="No vaccination schedules found." compact=True only %}{% endif %}{% if not request.user.is_manager %}No vaccination schedules found.{% endif %}</td></tr>
 {% endfor %}
 </tbody>
 

@@ -1,48 +1,52 @@
 {% extends "base.html" %}
 {% block content %}
 
-<div class="container-fluid">
+<div class="{% if request.user.is_manager %}manager-page manager-workflow-page{% else %}container-fluid{% endif %}">
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
-            <h3 class="mb-1"><i class="bi bi-clipboard-check me-2 text-primary"></i>Inventory Requisition Approval</h3>
+            {% if request.user.is_manager %} <h1>{% else %}<h3 class="mb-1">{% endif %}{% if not request.user.is_manager %}<i class="bi bi-clipboard-check me-2 text-primary"></i>{% endif %}Inventory Requisition Approval{% if request.user.is_manager %}</h1>{% else %}</h3>{% endif %}
             <small class="text-muted">Approve or reject supervisor inventory requests.</small>
         </div>
-        <a href="{% url 'managerdash' %}" class="btn btn-light"><i class="bi bi-arrow-left me-1"></i>Dashboard</a>
+        <a href="{% url 'managerdash' %}" class="{% if request.user.is_manager %}manager-secondary{% else %}btn btn-light{% endif %}"><i class="bi bi-arrow-left me-1"></i>Dashboard</a>
     </div>
 
-    <div class="card">
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover mb-0 align-middle">
-                    <thead><tr><th>Supervisor</th><th>Item</th><th>Quantity</th><th>Unit Price</th><th>Total</th><th>Reason</th><th class="text-center">Action</th></tr></thead>
-                    <tbody>
+    <div class="{% if request.user.is_manager %}manager-panel{% else %}card{% endif %}">
+        {% if request.user.is_manager %}<h2>Pending requests</h2>{% endif %}
+        <div class="{% if request.user.is_manager %}manager-panel-body{% else %}card-body p-0{% endif %}">
+            <div class="{% if request.user.is_manager %}table-responsive manager-register-region{% else %}table-responsive{% endif %}"{% if request.user.is_manager %} tabindex="0" role="region" aria-label="Pending requisitions"{% endif %}>
+                <table class="{% if request.user.is_manager %}manager-register-table manager-responsive-register{% else %}table table-hover mb-0 align-middle{% endif %}" role="table">{% if request.user.is_manager %}
+                    <caption class="visually-hidden">Pending requisitions</caption>{% endif %}
+                    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Supervisor</th><th scope="col" role="columnheader">Item</th><th scope="col" role="columnheader">Quantity</th><th scope="col" role="columnheader">Unit Price</th><th scope="col" role="columnheader">Total</th><th scope="col" role="columnheader">Reason</th><th scope="col" role="columnheader" class="text-center">Action</th></tr></thead>
+                    <tbody role="rowgroup">
                         {% for req in requests %}
-                        <tr>
-                            <td>
+                        <tr role="row">
+                            <td role="cell" class="manager-register-identity">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Supervisor</span>{% endif %}
                                 <div class="fw-semibold">{{ req.requested_by.get_full_name|default:req.requested_by.username }}</div>
                                 <small class="text-muted">{{ req.created_at|date:"d M Y H:i" }}</small>
                             </td>
-                            <td>{% if req.item %}{{ req.item.name }}{% else %}{{ req.item_name }}{% endif %}</td>
-                            <td>
+                            <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Item</span>{% endif %}{% if req.item %}{{ req.item.name }}{% else %}{{ req.item_name }}{% endif %}</td>
+                            <td role="cell" class="manager-register-number">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Quantity</span>{% endif %}
                                 {{ req.quantity|floatformat:3 }} {{ req.unit }}
                                 {% if req.needed_by %}<div><small class="text-muted">Needed {{ req.needed_by }}</small></div>{% endif %}
                             </td>
-                            <td>{% if req.unit_price != None %}{{ req.unit_price|floatformat:2 }}{% else %}-{% endif %}</td>
-                            <td>{% if req.total_amount != None %}{{ req.total_amount|floatformat:2 }}{% else %}-{% endif %}</td>
-                            <td>{{ req.reason|truncatechars:90 }}</td>
-                            <td>
-                                <form method="post" action="{% url 'manager_review_requisition' req.pk %}" class="d-grid gap-2">
+                            <td role="cell" class="manager-register-number">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Unit Price</span>{% endif %}{% if req.unit_price != None %}{{ req.unit_price|floatformat:2 }}{% else %}-{% endif %}</td>
+                            <td role="cell" class="manager-register-number">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Total</span>{% endif %}{% if req.total_amount != None %}{{ req.total_amount|floatformat:2 }}{% else %}-{% endif %}</td>
+                            <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Reason</span>{% endif %}{{ req.reason|truncatechars:90 }}</td>
+                            <td role="cell" class="manager-register-wide">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Action</span>{% endif %}
+                                {% if request.user.is_manager %}<details class="manager-disclosure"><summary>Review request</summary>{% endif %}
+                                <form method="post" action="{% url 'manager_review_requisition' req.pk %}" class="{% if request.user.is_manager %}manager-form manager-action-form{% else %}d-grid gap-2{% endif %}">
                                     {% csrf_token %}
-                                    <textarea name="notes" class="form-control form-control-sm" rows="2" placeholder="Notes"></textarea>
-                                    <div class="d-flex justify-content-center gap-2">
-                                        <button class="btn btn-success btn-sm" name="action" value="approve">Approve</button>
-                                        <button class="btn btn-outline-danger btn-sm" name="action" value="reject">Reject</button>
+                                    <textarea name="notes" class="form-control form-control-sm" rows="2" placeholder="Notes" aria-label="Review notes"></textarea>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <button class="{% if request.user.is_manager %}manager-primary{% else %}btn btn-success btn-sm{% endif %}" name="action" value="approve">Approve</button>
+                                        <button class="{% if request.user.is_manager %}manager-secondary manager-danger{% else %}btn btn-outline-danger btn-sm{% endif %}" name="action" value="reject">Reject</button>
                                     </div>
                                 </form>
+                                {% if request.user.is_manager %}</details>{% endif %}
                             </td>
                         </tr>
                         {% empty %}
-                        <tr><td colspan="7" class="text-center text-muted py-4">No inventory requisitions awaiting approval.</td></tr>
+                        <tr role="row"><td role="cell" colspan="7" class="text-center text-muted py-4">{% if request.user.is_manager %}{% include "partials/manager_empty.html" with title="No inventory requisitions awaiting approval." compact=True only %}{% endif %}{% if not request.user.is_manager %}No inventory requisitions awaiting approval.{% endif %}</td></tr>
                         {% endfor %}
                     </tbody>
                 </table>
@@ -51,32 +55,33 @@
     </div>
     {% include "partials/pagination.html" %}
 
-    <div class="card mt-4">
-        <div class="card-header"><i class="bi bi-clock-history me-2"></i>Reviewed Requisition History</div>
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover mb-0 align-middle">
-                    <thead><tr><th>Supervisor</th><th>Item</th><th>Quantity</th><th>Unit Price</th><th>Total</th><th>Reviewed By</th><th>Outcome</th><th>Manager Notes</th></tr></thead>
-                    <tbody>
+    <div class="{% if request.user.is_manager %}manager-panel mt-4{% else %}card mt-4{% endif %}">
+        <div class="{% if request.user.is_manager %}manager-section-heading manager-panel-heading{% else %}card-header{% endif %}"><i class="bi bi-clock-history me-2"></i>Reviewed Requisition History</div>
+        <div class="{% if request.user.is_manager %}manager-panel-body{% else %}card-body p-0{% endif %}">
+            <div class="{% if request.user.is_manager %}table-responsive manager-register-region{% else %}table-responsive{% endif %}"{% if request.user.is_manager %} tabindex="0" role="region" aria-label="Reviewed requisitions"{% endif %}>
+                <table class="{% if request.user.is_manager %}manager-register-table manager-responsive-register{% else %}table table-hover mb-0 align-middle{% endif %}" role="table">{% if request.user.is_manager %}
+                    <caption class="visually-hidden">Reviewed requisitions</caption>{% endif %}
+                    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Supervisor</th><th scope="col" role="columnheader">Item</th><th scope="col" role="columnheader">Quantity</th><th scope="col" role="columnheader">Unit Price</th><th scope="col" role="columnheader">Total</th><th scope="col" role="columnheader">Reviewed By</th><th scope="col" role="columnheader">Outcome</th><th scope="col" role="columnheader">Manager Notes</th></tr></thead>
+                    <tbody role="rowgroup">
                         {% for req in history %}
-                        <tr>
-                            <td>
+                        <tr role="row">
+                            <td role="cell" class="manager-register-identity">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Supervisor</span>{% endif %}
                                 <div class="fw-semibold">{{ req.requested_by.get_full_name|default:req.requested_by.username }}</div>
                                 <small class="text-muted">{{ req.created_at|date:"d M Y H:i" }}</small>
                             </td>
-                            <td>{% if req.item %}{{ req.item.name }}{% else %}{{ req.item_name }}{% endif %}</td>
-                            <td>{{ req.quantity|floatformat:3 }} {{ req.unit }}</td>
-                            <td>{% if req.unit_price != None %}{{ req.unit_price|floatformat:2 }}{% else %}-{% endif %}</td>
-                            <td>{% if req.total_amount != None %}{{ req.total_amount|floatformat:2 }}{% else %}-{% endif %}</td>
-                            <td>
+                            <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Item</span>{% endif %}{% if req.item %}{{ req.item.name }}{% else %}{{ req.item_name }}{% endif %}</td>
+                            <td role="cell" class="manager-register-number">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Quantity</span>{% endif %}{{ req.quantity|floatformat:3 }} {{ req.unit }}</td>
+                            <td role="cell" class="manager-register-number">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Unit Price</span>{% endif %}{% if req.unit_price != None %}{{ req.unit_price|floatformat:2 }}{% else %}-{% endif %}</td>
+                            <td role="cell" class="manager-register-number">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Total</span>{% endif %}{% if req.total_amount != None %}{{ req.total_amount|floatformat:2 }}{% else %}-{% endif %}</td>
+                            <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Reviewed By</span>{% endif %}
                                 {{ req.reviewed_by.get_full_name|default:req.reviewed_by.username }}
                                 {% if req.reviewed_at %}<div><small class="text-muted">{{ req.reviewed_at|date:"d M Y H:i" }}</small></div>{% endif %}
                             </td>
-                            <td><span class="badge {% if req.status == 'APPROVED' %}bg-success{% else %}bg-danger{% endif %}">{{ req.get_status_display }}</span></td>
-                            <td>{{ req.review_notes|default:"-"|truncatechars:60 }}</td>
+                            <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Outcome</span>{% endif %}<span class="badge {% if req.status == 'APPROVED' %}bg-success{% else %}bg-danger{% endif %}">{{ req.get_status_display }}</span></td>
+                            <td role="cell">{% if request.user.is_manager %}<span class="manager-register-label" aria-hidden="true">Manager Notes</span>{% endif %}{{ req.review_notes|default:"-"|truncatechars:60 }}</td>
                         </tr>
                         {% empty %}
-                        <tr><td colspan="8" class="text-center text-muted py-4">No reviewed requisitions yet.</td></tr>
+                        <tr role="row"><td role="cell" colspan="8" class="text-center text-muted py-4">{% if request.user.is_manager %}{% include "partials/manager_empty.html" with title="No reviewed requisitions yet." compact=True only %}{% endif %}{% if not request.user.is_manager %}No reviewed requisitions yet.{% endif %}</td></tr>
                         {% endfor %}
                     </tbody>
                 </table>

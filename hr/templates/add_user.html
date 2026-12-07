@@ -2,22 +2,22 @@
 {% load static %}
 
 {% block content %}
-<div class="container-fluid">
+<div class="{% if request.user.is_manager %}manager-page manager-workflow-page{% else %}container-fluid{% endif %}">
     <div class="row justify-content-center">
         <div class="col-lg-8">
-            <div class="card shadow">
-                <div class="card-header">
-                    <h4 class="mb-0">
+            <div class="{% if request.user.is_manager %}manager-panel{% else %}card shadow{% endif %}">
+                <div class="{% if request.user.is_manager %}manager-section-heading manager-panel-heading{% else %}card-header{% endif %}">
+                    {% if request.user.is_manager %} <h1>{% else %}<h4 class="mb-0">{% endif %}
                         {% if editing_user %}
-                        <i class="bi bi-pencil-square me-2"></i>Edit User
+                        {% if not request.user.is_manager %}<i class="bi bi-pencil-square me-2"></i>{% endif %}Edit User
                         {% else %}
-                        <i class="bi bi-person-plus me-2"></i>Add New User
+                        {% if not request.user.is_manager %}<i class="bi bi-person-plus me-2"></i>{% endif %}Add New User
                         {% endif %}
-                    </h4>
+                    {% if request.user.is_manager %}</h1>{% else %}</h4>{% endif %}
                 </div>
 
-                <div class="card-body">
-                    <form method="POST" enctype="multipart/form-data" novalidate>
+                <div class="{% if request.user.is_manager %}manager-panel-body{% else %}card-body{% endif %}">
+                    <form method="POST" enctype="multipart/form-data" novalidate{% if request.user.is_manager %} class="manager-form"{% endif %}>
                         {% csrf_token %}
 
                         <div class="alert alert-info d-flex gap-2" role="note">
@@ -28,6 +28,7 @@
                             </div>
                         </div>
 
+                        {% if request.user.is_manager %}<fieldset class="manager-form-section manager-form-group"><legend>Account and identity</legend>{% endif %}
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label for="username" class="form-label">
@@ -109,6 +110,11 @@
                                 </select>
                             </div>
 
+                        {% if request.user.is_manager %}
+                        </div></fieldset>
+                        <fieldset class="manager-form-section manager-form-group"><legend>Employment and payroll</legend>
+                        <div class="row g-3">
+                        {% endif %}
                             <div class="col-md-3">
                                 <label for="job_title" class="form-label">
                                     <i class="bi bi-briefcase me-1"></i>Job Title
@@ -202,6 +208,11 @@
                                 <small class="form-text text-muted">Uganda Local Service Tax is based on the statutory income band and, where applicable, is deducted in four July–October instalments. Only mark an employee eligible when the relevant local authority rules apply.</small>
                             </div>
 
+                        {% if request.user.is_manager %}
+                        </div></fieldset>
+                        <fieldset class="manager-form-section manager-form-group"><legend>Contract</legend>
+                        <div class="row g-3">
+                        {% endif %}
                             <div class="col-md-6">
                                 <label for="contract_start_date" class="form-label">
                                     <i class="bi bi-calendar-range me-1"></i>Contract Start
@@ -234,6 +245,11 @@
                                 </select>
                             </div>
 
+                        {% if request.user.is_manager %}
+                        </div></fieldset>
+                        <fieldset class="manager-form-section manager-form-group"><legend>Emergency contacts and assignments</legend>
+                        <div class="row g-3">
+                        {% endif %}
                             <div class="col-md-4">
                                 <label for="next_of_kin_name" class="form-label">
                                     <i class="bi bi-people me-1"></i>Next of Kin Name
@@ -283,9 +299,10 @@
                                 <textarea id="notes" class="form-control" name="notes" rows="3">{{ form_data.notes }}</textarea>
                             </div>
                         </div>
+                        {% if request.user.is_manager %}</fieldset>{% endif %}
 
                         <div class="d-flex gap-2 mt-4 flex-wrap">
-                            <button class="btn btn-success">
+                            <button class="{% if request.user.is_manager %}manager-primary{% else %}btn btn-success{% endif %}">
                                 {% if editing_user %}
                                 <i class="bi bi-check-circle me-1"></i>Save Changes
                                 {% else %}
@@ -293,7 +310,7 @@
                                 {% endif %}
                             </button>
 
-                            <a href="{% url 'manage_users' %}" class="btn btn-secondary">
+                            <a href="{% url 'manage_users' %}" class="{% if request.user.is_manager %}manager-secondary{% else %}btn btn-secondary{% endif %}">
                                 Cancel
                             </a>
                         </div>

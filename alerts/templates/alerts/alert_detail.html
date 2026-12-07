@@ -4,15 +4,28 @@
 {% block title %}{{ alert.title }} - Poultry IQ{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
+<div class="{% if request.user.is_manager %}manager-page manager-workflow-page{% else %}container mt-4{% endif %}">
     <div class="row">
         <!-- Alert Details -->
         <div class="col-md-8">
-            <div class="card">
-                <div class="card-header">
-                    <div class="d-flex justify-content-between align-items-start">
+            <div class="{% if request.user.is_manager %}manager-panel manager-message-card{% else %}card{% endif %}">
+                <div class="{% if request.user.is_manager %}manager-section-heading manager-panel-heading{% else %}card-header{% endif %}">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
                         <div>
-                            <h4 class="mb-0">{{ alert.title }}</h4>
+                            {% if request.user.is_manager %} <h1>{% else %}<h4 class="mb-0">{% endif %}{{ alert.title }}{% if request.user.is_manager %}</h1>{% else %}</h4>{% endif %}
+                            {% if request.user.is_manager %}
+                            <div class="manager-message-meta">
+                                {% if alert.priority == 'URGENT' %}
+                                    {% include "partials/manager_status.html" with label=alert.get_priority_display tone="urgent" only %}
+                                {% elif alert.priority == 'HIGH' %}
+                                    {% include "partials/manager_status.html" with label=alert.get_priority_display tone="watch" only %}
+                                {% else %}
+                                    {% include "partials/manager_status.html" with label=alert.get_priority_display only %}
+                                {% endif %}
+                                {% include "partials/manager_status.html" with label=alert.get_status_display only %}
+                                <span>{{ alert.alert_type.name }}</span>
+                            </div>
+                            {% else %}
                             <small class="text-muted">
                                 <span class="badge 
                                     {% if alert.priority == 'URGENT' %}badge-danger
@@ -32,15 +45,16 @@
                                     {{ alert.get_status_display }}
                                 </span>
                             </small>
+                            {% endif %}
                         </div>
                         
-                        <a href="{% url 'alerts:inbox' %}" class="btn btn-secondary btn-sm">
+                        <a href="{% url 'alerts:inbox' %}" class="{% if request.user.is_manager %}manager-secondary{% else %}btn btn-secondary btn-sm{% endif %}">
                             <i class="fas fa-arrow-left"></i> Back
                         </a>
                     </div>
                 </div>
                 
-                <div class="card-body">
+                <div class="{% if request.user.is_manager %}manager-panel-body{% else %}card-body{% endif %}">
                     <!-- Sender info -->
                     <div class="alert alert-light border">
                         <div class="row">
@@ -102,17 +116,17 @@
         
         <!-- Actions Sidebar -->
         <div class="col-md-4">
-            <div class="card">
-                <div class="card-header bg-primary text-white">
+            <div class="{% if request.user.is_manager %}manager-panel{% else %}card{% endif %}">
+                <div class="{% if request.user.is_manager %}manager-section-heading manager-panel-heading{% else %}card-header bg-primary text-white{% endif %}">
                     <h5 class="mb-0">Actions</h5>
                 </div>
                 
-                <div class="card-body">
+                <div class="{% if request.user.is_manager %}manager-panel-body{% else %}card-body{% endif %}">
                     {% if alert.status != 'RESOLVED' %}
-                        <form method="post" class="mb-3">
+                        <form method="post" class="{% if request.user.is_manager %}manager-form {% endif %} mb-3">
                             {% csrf_token %}
                             {{ form.as_p }}
-                            <button type="submit" class="btn btn-primary w-100">
+                            <button type="submit" class="{% if request.user.is_manager %}manager-primary w-100{% else %}btn btn-primary w-100{% endif %}">
                                 Update Status
                             </button>
                         </form>
@@ -125,27 +139,27 @@
                     <!-- Quick actions -->
                     <div class="d-grid gap-2">
                         {% if alert.status == 'UNREAD' %}
-                            <form method="post" action="{% url 'alerts:mark_as_read' alert.alert_id %}">
+                            <form method="post" action="{% url 'alerts:mark_as_read' alert.alert_id %}"{% if request.user.is_manager %} class="manager-form"{% endif %}>
                                 {% csrf_token %}
-                                <button type="submit" class="btn btn-outline-secondary btn-sm w-100">
+                                <button type="submit" class="{% if request.user.is_manager %}manager-secondary w-100{% else %}btn btn-outline-secondary btn-sm w-100{% endif %}">
                                     <i class="fas fa-envelope-open"></i> Mark as Read
                                 </button>
                             </form>
                         {% endif %}
                         
                         {% if alert.status not in 'ACKNOWLEDGED,RESOLVED' %}
-                            <form method="post" action="{% url 'alerts:mark_as_acknowledged' alert.alert_id %}">
+                            <form method="post" action="{% url 'alerts:mark_as_acknowledged' alert.alert_id %}"{% if request.user.is_manager %} class="manager-form"{% endif %}>
                                 {% csrf_token %}
-                                <button type="submit" class="btn btn-outline-info btn-sm w-100">
+                                <button type="submit" class="{% if request.user.is_manager %}manager-secondary w-100{% else %}btn btn-outline-info btn-sm w-100{% endif %}">
                                     <i class="fas fa-check"></i> Acknowledge
                                 </button>
                             </form>
                         {% endif %}
                         
                         {% if alert.status != 'RESOLVED' and not alert.persist_until_resolved %}
-                            <form method="post" action="{% url 'alerts:mark_as_resolved' alert.alert_id %}">
+                            <form method="post" action="{% url 'alerts:mark_as_resolved' alert.alert_id %}"{% if request.user.is_manager %} class="manager-form"{% endif %}>
                                 {% csrf_token %}
-                                <button type="submit" class="btn btn-outline-success btn-sm w-100">
+                                <button type="submit" class="{% if request.user.is_manager %}manager-secondary w-100{% else %}btn btn-outline-success btn-sm w-100{% endif %}">
                                     <i class="fas fa-check-double"></i> Mark Resolved
                                 </button>
                             </form>
@@ -160,11 +174,11 @@
             </div>
             
             <!-- Info Card -->
-            <div class="card mt-3">
-                <div class="card-header">
+            <div class="{% if request.user.is_manager %}manager-panel mt-3{% else %}card mt-3{% endif %}">
+                <div class="{% if request.user.is_manager %}manager-section-heading manager-panel-heading{% else %}card-header{% endif %}">
                     <h6 class="mb-0">Alert Info</h6>
                 </div>
-                <div class="card-body">
+                <div class="{% if request.user.is_manager %}manager-panel-body{% else %}card-body{% endif %}">
                     <small class="text-muted">Status: </small>
                     <strong>{{ alert.get_status_display }}</strong><br>
                     

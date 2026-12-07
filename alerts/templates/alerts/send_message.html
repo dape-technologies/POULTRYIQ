@@ -4,18 +4,18 @@
 {% block title %}Send Message - Poultry IQ{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
+<div class="{% if request.user.is_manager %}manager-page manager-workflow-page{% else %}container mt-4{% endif %}">
     <div class="row justify-content-center">
         <div class="col-md-8">
-            <div class="card">
-                <div class="card-header bg-primary text-white">
-                    <h4 class="mb-0">
-                        <i class="fas fa-envelope"></i> Send Message
-                    </h4>
+            <div class="{% if request.user.is_manager %}manager-panel{% else %}card{% endif %}">
+                <div class="{% if request.user.is_manager %}manager-section-heading manager-panel-heading{% else %}card-header bg-primary text-white{% endif %}">
+                    {% if request.user.is_manager %} <h1>{% else %}<h4 class="mb-0">{% endif %}
+                        {% if not request.user.is_manager %}<i class="fas fa-envelope"></i>{% endif %} Send Message
+                    {% if request.user.is_manager %}</h1>{% else %}</h4>{% endif %}
                 </div>
                 
-                <div class="card-body">
-                    <form method="post">
+                <div class="{% if request.user.is_manager %}manager-panel-body{% else %}card-body{% endif %}">
+                    <form method="post"{% if request.user.is_manager %} class="manager-form"{% endif %}>
                         {% csrf_token %}
                         
                         <div class="form-group mb-3">
@@ -88,10 +88,10 @@
                         </div>
                         
                         <div class="form-group">
-                            <button type="submit" class="btn btn-primary">
+                            <button type="submit" class="{% if request.user.is_manager %}manager-primary{% else %}btn btn-primary{% endif %}">
                                 <i class="fas fa-paper-plane"></i> Send Message
                             </button>
-                            <a href="{% url 'alerts:inbox' %}" class="btn btn-secondary">
+                            <a href="{% url 'alerts:inbox' %}" class="{% if request.user.is_manager %}manager-secondary{% else %}btn btn-secondary{% endif %}">
                                 Cancel
                             </a>
                         </div>
@@ -100,11 +100,11 @@
             </div>
             
             <!-- Tips Card -->
-            <div class="card mt-4">
-                <div class="card-header">
+            <div class="{% if request.user.is_manager %}manager-panel mt-4{% else %}card mt-4{% endif %}">
+                <div class="{% if request.user.is_manager %}manager-section-heading manager-panel-heading{% else %}card-header{% endif %}">
                     <h6 class="mb-0"><i class="fas fa-lightbulb"></i> Tips</h6>
                 </div>
-                <div class="card-body small">
+                <div class="{% if request.user.is_manager %}manager-panel-body small{% else %}card-body small{% endif %}">
                     <ul>
                         <li>Keep messages clear and actionable</li>
                         <li>Set appropriate priority to ensure the message is noticed</li>

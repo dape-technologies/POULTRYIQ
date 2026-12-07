@@ -1,0 +1,20 @@
+<details class="manager-disclosure manager-register-details">
+    <summary>View details<span class="visually-hidden"> for {{ record.case_label }}</span></summary>
+    <dl class="manager-detail-values">
+        <div><dt>Immediate action</dt><dd>{{ record.get_action_display }}</dd></div>
+        {% if record.isolated %}<div><dt>Sickbay</dt><dd>{{ record.isolation_name|default:"In sickbay" }}</dd></div>{% endif %}
+        <div><dt>Symptoms</dt><dd>{{ record.symptoms|default:"Not recorded"|linebreaksbr }}</dd></div>
+        <div class="manager-mobile-detail"><dt>Diagnosis</dt><dd>{{ record.diagnosis_label }}</dd></div>
+        <div><dt>Vet visit</dt><dd>{% if record.vet_visit_date %}{{ record.vet_visit_date|date:"j M Y" }}{% if record.vet_name %}<br>{{ record.vet_name }}{% endif %}{% else %}Pending{% endif %}</dd></div>
+        <div><dt>Treatment plan</dt><dd>{% if record.treatment_items_count %}{{ record.treatment_items_count }} item{{ record.treatment_items_count|pluralize }}<br>{% if record.pending_treatment_count %}{{ record.pending_treatment_count }} pending{% else %}All given{% endif %}{% else %}No treatment plan yet{% endif %}</dd></div>
+        <div><dt>Reported by</dt><dd>{{ record.reported_by.get_full_name|default:record.reported_by.username }}</dd></div>
+        {% if record.notes %}<div><dt>Notes</dt><dd>{{ record.notes|linebreaksbr }}</dd></div>{% endif %}
+    </dl>
+    {% if record.image %}
+    <button type="button" class="photo-thumbnail photo-thumbnail--medium mt-2" data-photo-preview
+            data-photo-src="{{ record.image.url }}" data-photo-title="Sickness photo for {{ record.case_label }}"
+            aria-label="Enlarge sickness photo for {{ record.case_label }}">
+        <img src="{{ record.image.url }}" loading="lazy" alt="">
+    </button>
+    {% endif %}
+</details>

@@ -2,6 +2,9 @@
 {% load static %}
 
 {% block content %}
+{% if request.user.is_manager %}
+    {% include "partials/manager_egg_records.html" %}
+{% else %}
 <div class="container-fluid">
 
     <div class="page-header-row mb-4">
@@ -97,7 +100,7 @@
                                     <span class="text-muted">0</span>
                                 {% endif %}
                             </td>
-                            <td>{% if r.eggs_rejected %}{{ r.eggs_collected|add:r.eggs_rejected|floatformat:0 }}{% else %}{{ r.eggs_collected }}{% endif %}</td>
+                            <td>{{ r.net_good_eggs }}</td>
                             <td>
                                 {% if r.average_egg_weight_g %}
                                     {{ r.average_egg_weight_g|floatformat:1 }} g
@@ -133,4 +136,5 @@
     {% include "partials/pagination.html" %}
 
 </div>
+{% endif %}
 {% endblock %}

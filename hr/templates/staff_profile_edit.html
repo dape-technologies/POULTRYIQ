@@ -1,90 +1,106 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="container-fluid">
+<div class="{% if request.user.is_manager %}manager-page manager-workflow-page{% else %}container-fluid{% endif %}">
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-        <h3><i class="bi bi-pencil-square me-2"></i>Edit Staff Profile</h3>
-        <a class="btn btn-light" href="{% url 'staff_profile_detail' staff_user.pk %}">Back</a>
+        {% if request.user.is_manager %} <h1>{% else %}<h3>{% endif %}{% if not request.user.is_manager %}<i class="bi bi-pencil-square me-2"></i>{% endif %}Edit Staff Profile{% if request.user.is_manager %}</h1>{% else %}</h3>{% endif %}
+        <a class="{% if request.user.is_manager %}manager-secondary{% else %}btn btn-light{% endif %}" href="{% url 'staff_profile_detail' staff_user.pk %}">Back</a>
     </div>
 
-    <form method="post" enctype="multipart/form-data" class="card">
+    <form method="post" enctype="multipart/form-data" class="{% if request.user.is_manager %}manager-form {% endif %} {% if request.user.is_manager %}manager-panel{% else %}card{% endif %}">
         {% csrf_token %}
-        <div class="card-body">
+        <div class="{% if request.user.is_manager %}manager-panel-body{% else %}card-body{% endif %}">
             <div class="alert alert-info" role="note">
                 <i class="bi bi-info-circle me-1"></i>
                 This is the employee's bio-data and employment record. The Employee ID is system-issued and cannot be changed.
             </div>
+            {% if request.user.is_manager %}<fieldset class="manager-form-section manager-form-group"><legend>Identity and contact</legend>{% endif %}
             <div class="row g-3">
                 <div class="col-md-6">
-                    <label class="form-label">Full Names</label>
-                    <input class="form-control" name="full_name" value="{{ form_data.full_name }}" required>
+                    <label class="form-label" for="staff-profile-edit-field-1">Full Names</label>
+                    <input id="staff-profile-edit-field-1" class="form-control" name="full_name" value="{{ form_data.full_name }}" required>
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label">Contact</label>
-                    <input class="form-control" name="phone_number" value="{{ form_data.phone_number }}">
+                    <label class="form-label" for="staff-profile-edit-field-2">Contact</label>
+                    <input id="staff-profile-edit-field-2" class="form-control" name="phone_number" value="{{ form_data.phone_number }}">
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label">Email</label>
-                    <input class="form-control" type="email" name="email" value="{{ form_data.email }}">
+                    <label class="form-label" for="staff-profile-edit-field-3">Email</label>
+                    <input id="staff-profile-edit-field-3" class="form-control" type="email" name="email" value="{{ form_data.email }}">
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label">Date of Birth</label>
-                    <input class="form-control" type="date" name="date_of_birth" value="{{ form_data.date_of_birth }}">
+                    <label class="form-label" for="staff-profile-edit-field-4">Date of Birth</label>
+                    <input id="staff-profile-edit-field-4" class="form-control" type="date" name="date_of_birth" value="{{ form_data.date_of_birth }}">
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label">Profile Picture</label>
-                    <input class="form-control" type="file" name="profile_photo" accept="image/*">
+                    <label class="form-label" for="staff-profile-edit-field-5">Profile Picture</label>
+                    <input id="staff-profile-edit-field-5" class="form-control" type="file" name="profile_photo" accept="image/*">
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label">Employee ID</label>
-                    <input class="form-control" value="{{ profile.employee_number }}" readonly>
+                    <label class="form-label" for="staff-profile-edit-field-6">Employee ID</label>
+                    <input id="staff-profile-edit-field-6" class="form-control" value="{{ profile.employee_number }}" readonly>
+                </div>
+            {% if request.user.is_manager %}
+            </div></fieldset>
+            <fieldset class="manager-form-section manager-form-group"><legend>Employment record</legend>
+            <div class="row g-3">
+            {% endif %}
+                <div class="col-md-3">
+                    <label class="form-label" for="staff-profile-edit-field-7">Job Title</label>
+                    <input id="staff-profile-edit-field-7" class="form-control" name="job_title" value="{{ form_data.job_title }}">
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label">Job Title</label>
-                    <input class="form-control" name="job_title" value="{{ form_data.job_title }}">
+                    <label class="form-label" for="staff-profile-edit-field-8">TIN</label>
+                    <input id="staff-profile-edit-field-8" class="form-control" name="tin_number" value="{{ form_data.tin_number }}">
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label">TIN</label>
-                    <input class="form-control" name="tin_number" value="{{ form_data.tin_number }}">
+                    <label class="form-label" for="staff-profile-edit-field-9">NSSF Number</label>
+                    <input id="staff-profile-edit-field-9" class="form-control" name="nssf_number" value="{{ form_data.nssf_number }}">
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label">NSSF Number</label>
-                    <input class="form-control" name="nssf_number" value="{{ form_data.nssf_number }}">
+                    <label class="form-label" for="staff-profile-edit-field-10">National ID</label>
+                    <input id="staff-profile-edit-field-10" class="form-control" name="national_id" value="{{ form_data.national_id }}">
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label">National ID</label>
-                    <input class="form-control" name="national_id" value="{{ form_data.national_id }}">
+                    <label class="form-label" for="staff-profile-edit-field-11">Hire Date</label>
+                    <input id="staff-profile-edit-field-11" class="form-control" type="date" name="hire_date" value="{{ form_data.hire_date }}">
                 </div>
-                <div class="col-md-3">
-                    <label class="form-label">Hire Date</label>
-                    <input class="form-control" type="date" name="hire_date" value="{{ form_data.hire_date }}">
+            {% if request.user.is_manager %}
+            </div></fieldset>
+            <fieldset class="manager-form-section manager-form-group"><legend>Emergency contacts</legend>
+            <div class="row g-3">
+            {% endif %}
+                <div class="col-md-4">
+                    <label class="form-label" for="staff-profile-edit-field-12">Next of Kin Name</label>
+                    <input id="staff-profile-edit-field-12" class="form-control" name="next_of_kin_name" value="{{ form_data.next_of_kin_name }}">
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label">Next of Kin Name</label>
-                    <input class="form-control" name="next_of_kin_name" value="{{ form_data.next_of_kin_name }}">
+                    <label class="form-label" for="staff-profile-edit-field-13">Next of Kin Contact</label>
+                    <input id="staff-profile-edit-field-13" class="form-control" name="next_of_kin_contact" value="{{ form_data.next_of_kin_contact }}">
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label">Next of Kin Contact</label>
-                    <input class="form-control" name="next_of_kin_contact" value="{{ form_data.next_of_kin_contact }}">
+                    <label class="form-label" for="staff-profile-edit-field-14">Emergency Contact</label>
+                    <input id="staff-profile-edit-field-14" class="form-control" name="emergency_contact" value="{{ form_data.emergency_contact }}">
                 </div>
+            {% if request.user.is_manager %}
+            </div></fieldset>
+            <fieldset class="manager-form-section manager-form-group"><legend>Pay and deductions</legend>
+            <div class="row g-3">
+            {% endif %}
                 <div class="col-md-4">
-                    <label class="form-label">Emergency Contact</label>
-                    <input class="form-control" name="emergency_contact" value="{{ form_data.emergency_contact }}">
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label">Pay Basis</label>
-                    <select class="form-select" name="pay_basis">
+                    <label class="form-label" for="staff-profile-edit-field-15">Pay Basis</label>
+                    <select id="staff-profile-edit-field-15" class="form-select" name="pay_basis">
                         {% for value, label in pay_basis_choices %}
                         <option value="{{ value }}" {% if form_data.pay_basis == value %}selected{% endif %}>{{ label }}</option>
                         {% endfor %}
                     </select>
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label">Monthly Salary (UGX)</label>
-                    <input class="form-control" type="number" min="0" step="0.01" name="monthly_salary" value="{{ form_data.monthly_salary }}">
+                    <label class="form-label" for="staff-profile-edit-field-16">Monthly Salary (UGX)</label>
+                    <input id="staff-profile-edit-field-16" class="form-control" type="number" min="0" step="0.01" name="monthly_salary" value="{{ form_data.monthly_salary }}">
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label">Hourly Wage (UGX)</label>
-                    <input class="form-control" type="number" min="0" step="0.01" name="hourly_rate" value="{{ form_data.hourly_rate }}">
+                    <label class="form-label" for="staff-profile-edit-field-17">Hourly Wage (UGX)</label>
+                    <input id="staff-profile-edit-field-17" class="form-control" type="number" min="0" step="0.01" name="hourly_rate" value="{{ form_data.hourly_rate }}">
                 </div>
                 <div class="col-md-6">
                     <label class="form-label d-block">Payroll Deductions</label>
@@ -102,42 +118,48 @@
                     </div>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label">LST Local Government</label>
-                    <input class="form-control" name="lst_local_government" maxlength="120" value="{{ form_data.lst_local_government }}" placeholder="e.g. Kira Municipal Council">
+                    <label class="form-label" for="staff-profile-edit-field-18">LST Local Government</label>
+                    <input id="staff-profile-edit-field-18" class="form-control" name="lst_local_government" maxlength="120" value="{{ form_data.lst_local_government }}" placeholder="e.g. Kira Municipal Council">
                     <small class="text-muted">Uganda Local Service Tax uses the statutory income band and, where applicable, payroll deducts it in four July–October instalments. Enable it only where the relevant local authority rules apply.</small>
                 </div>
+            {% if request.user.is_manager %}
+            </div></fieldset>
+            <fieldset class="manager-form-section manager-form-group"><legend>Contract and notes</legend>
+            <div class="row g-3">
+            {% endif %}
                 <div class="col-md-6">
-                    <label class="form-label">Employment Status</label>
-                    <select class="form-select" name="employment_status">
+                    <label class="form-label" for="staff-profile-edit-field-19">Employment Status</label>
+                    <select id="staff-profile-edit-field-19" class="form-select" name="employment_status">
                         {% for value, label in employment_status_choices %}
                         <option value="{{ value }}" {% if form_data.employment_status == value %}selected{% endif %}>{{ label }}</option>
                         {% endfor %}
                     </select>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label">Contract Start</label>
-                    <input class="form-control" type="date" name="contract_start_date" value="{{ form_data.contract_start_date }}">
+                    <label class="form-label" for="staff-profile-edit-field-20">Contract Start</label>
+                    <input id="staff-profile-edit-field-20" class="form-control" type="date" name="contract_start_date" value="{{ form_data.contract_start_date }}">
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label">Contract Expiry</label>
-                    <input class="form-control" type="date" name="contract_end_date" value="{{ form_data.contract_end_date }}">
+                    <label class="form-label" for="staff-profile-edit-field-21">Contract Expiry</label>
+                    <input id="staff-profile-edit-field-21" class="form-control" type="date" name="contract_end_date" value="{{ form_data.contract_end_date }}">
                 </div>
                 <div class="col-12">
-                    <label class="form-label">Contract Notes</label>
-                    <textarea class="form-control" name="contract_notes" rows="2">{{ form_data.contract_notes }}</textarea>
+                    <label class="form-label" for="staff-profile-edit-field-22">Contract Notes</label>
+                    <textarea id="staff-profile-edit-field-22" class="form-control" name="contract_notes" rows="2">{{ form_data.contract_notes }}</textarea>
                 </div>
                 <div class="col-12">
-                    <label class="form-label">Physical Address</label>
-                    <input class="form-control" name="physical_address" value="{{ form_data.physical_address }}">
+                    <label class="form-label" for="staff-profile-edit-field-23">Physical Address</label>
+                    <input id="staff-profile-edit-field-23" class="form-control" name="physical_address" value="{{ form_data.physical_address }}">
                 </div>
                 <div class="col-12">
-                    <label class="form-label">Notes</label>
-                    <textarea class="form-control" name="notes" rows="3">{{ form_data.notes }}</textarea>
+                    <label class="form-label" for="staff-profile-edit-field-24">Notes</label>
+                    <textarea id="staff-profile-edit-field-24" class="form-control" name="notes" rows="3">{{ form_data.notes }}</textarea>
                 </div>
             </div>
+            {% if request.user.is_manager %}</fieldset>{% endif %}
         </div>
-        <div class="card-footer text-end">
-            <button class="btn btn-primary" type="submit"><i class="bi bi-check-circle me-1"></i>Save Profile</button>
+        <div class="{% if request.user.is_manager %}manager-form-actions text-end{% else %}card-footer text-end{% endif %}">
+            <button class="{% if request.user.is_manager %}manager-primary{% else %}btn btn-primary{% endif %}" type="submit"><i class="bi bi-check-circle me-1"></i>Save Profile</button>
         </div>
     </form>
 </div>
