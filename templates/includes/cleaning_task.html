@@ -1,0 +1,10 @@
+<div class="cleaning-task mb-2">
+    <label class="field-choice">
+        <input type="checkbox" id="{{ task }}" name="{{ task }}">
+        <span>{{ title }} <span class="luganda">{{ translation }}</span></span>
+    </label>
+    <div class="task-evidence mt-2">
+        <label class="form-text" for="{{ task }}_photos">Add at least one photo<span class="visually-hidden"> for {{ title }}</span></label>
+        <input id="{{ task }}_photos" name="{{ task }}_photos" class="form-control task-photo" type="file" accept="image/*" multiple>
+    </div>
+</div>

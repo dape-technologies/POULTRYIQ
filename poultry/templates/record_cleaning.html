@@ -19,94 +19,21 @@
 
                 <div class="card-body">
 
-                    <form method="POST" class="field-form js-confirm-submit" data-confirm-message="Send this cleaning record? / Osindike ekiwandiiko ky'okuyonja?" novalidate enctype="multipart/form-data">
+                    <form method="POST" class="field-form js-confirm-submit" data-confirm-message="Send this cleaning record? / Osindike ekiwandiiko ky'okuyonja?" enctype="multipart/form-data">
                         {% csrf_token %}
 
-                        <div class="mb-3">
-                            <label for="batch" class="form-label">
-                                <i class="bi bi-house-door me-1"></i>House
-                                <span class="luganda">Ennyumba</span>
-                            </label>
-                            <select id="batch" name="batch" class="form-select" required>
-                                <option value="">-- Choose house --</option>
-                                {% for batch in batches %}
-                                <option value="{{ batch.pk }}" {% if batches|length == 1 %}selected{% endif %}>{{ batch.house.name|default:batch.house.house_code }} - {{ batch.batch_code }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
+                        {% include "includes/house_picker.html" with choices=batches field="batch" only %}
 
                         <div class="mb-4">
                             <h6 class="mb-3">Tick what is done <span class="luganda">Teekako akabonero ku bikolebwa</span></h6>
 
-                            <div class="cleaning-task mb-3">
-                                <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="cleaned" name="cleaned">
-                                <label class="form-check-label" for="cleaned">
-                                    <i class="bi bi-check-circle me-2"></i> General House cleaning
-                                    <span class="luganda">Ennyumba eyonjedwa yonna/bulikimu</span>
-                                </label>
-                                </div>
-                                <input name="cleaned_photos" class="form-control mt-2 task-photo" type="file" accept="image/*" capture="environment" multiple data-task-checkbox="cleaned" disabled>
-                                <div class="form-text">Required when this task is ticked.</div>
-                            </div>
-                            <div class="cleaning-task mb-3">
-                                <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="raked" name="raked">
-                                <label class="form-check-label" for="raked">
-                                    <i class="bi bi-check-circle me-2"></i>House Raked
-                                    <span class="luganda">okujjamu kalimbwe</span>
-                                </label>
-                                </div>
-                                <input name="raked_photos" class="form-control mt-2 task-photo" type="file" accept="image/*" capture="environment" multiple data-task-checkbox="raked" disabled>
-                                <div class="form-text">Required when this task is ticked.</div>
-                            </div>
-                            <div class="cleaning-task mb-3">
-                                <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="dusted" name="dusted">
-                                <label class="form-check-label" for="dusted">
-                                    <i class="bi bi-check-circle me-2"></i>Dusted
-                                    <span class="luganda">okukubako enfuufu</span>
-                                </label>
-                                </div>
-                                <input name="dusted_photos" class="form-control mt-2 task-photo" type="file" accept="image/*" capture="environment" multiple data-task-checkbox="dusted" disabled>
-                                <div class="form-text">Required when this task is ticked.</div>
-                            </div>
-                            <div class="cleaning-task mb-3">
-                                <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="nipples" name="nipples">
-                                <label class="form-check-label" for="nipples">
-                                    <i class="bi bi-check-circle me-2"></i>Washed the nipples
-                                    <span class="luganda">Enywanto ziyonjedwa</span>
-                                </label>
-                                </div>
-                                <input name="nipples_photos" class="form-control mt-2 task-photo" type="file" accept="image/*" capture="environment" multiple data-task-checkbox="nipples" disabled>
-                                <div class="form-text">Required when this task is ticked.</div>
-                            </div>
-                            
-
-                            <div class="cleaning-task mb-3">
-                                <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="disinfected" name="disinfected">
-                                <label class="form-check-label" for="disinfected">
-                                    <i class="bi bi-shield-check me-2"></i>Disinfected
-                                    <span class="luganda">Efuuyiddwa eddagala</span>
-                                </label>
-                                </div>
-                                <input name="disinfected_photos" class="form-control mt-2 task-photo" type="file" accept="image/*" capture="environment" multiple data-task-checkbox="disinfected" disabled>
-                                <div class="form-text">Required when this task is ticked.</div>
-                            </div>
-
-                            <div class="cleaning-task mb-3">
-                                <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="water_changed" name="water_changed">
-                                <label class="form-check-label" for="water_changed">
-                                    <i class="bi bi-droplet me-2"></i>Water changed
-                                    <span class="luganda">Amazzi gakyusiddwa</span>
-                                </label>
-                                </div>
-                                <input name="water_changed_photos" class="form-control mt-2 task-photo" type="file" accept="image/*" capture="environment" multiple data-task-checkbox="water_changed" disabled>
-                                <div class="form-text">Required when this task is ticked.</div>
-                            </div>
+                            <p class="form-text">Tick each completed task to add its photos.</p>
+                            {% include "includes/cleaning_task.html" with task="cleaned" title="General house cleaning" translation="Ennyumba eyonjedwa yonna/bulikimu" only %}
+                            {% include "includes/cleaning_task.html" with task="raked" title="House raked" translation="okujjamu kalimbwe" only %}
+                            {% include "includes/cleaning_task.html" with task="dusted" title="Dusted" translation="okukubako enfuufu" only %}
+                            {% include "includes/cleaning_task.html" with task="nipples" title="Washed the nipples" translation="Enywanto ziyonjedwa" only %}
+                            {% include "includes/cleaning_task.html" with task="disinfected" title="Disinfected" translation="Efuuyiddwa eddagala" only %}
+                            {% include "includes/cleaning_task.html" with task="water_changed" title="Water changed" translation="Amazzi gakyusiddwa" only %}
                         </div>
 
                         <div class="mb-3">
@@ -132,12 +59,12 @@
                                 <span class="small text-muted align-self-center" id="recordingStatus">Optional</span>
                             </div>
                             <audio id="audioPreview" controls class="w-100 mb-2 d-none"></audio>
-                            <input id="notes_audio" name="notes_audio" class="form-control" type="file" accept="audio/*" capture>
+                            <input id="notes_audio" name="notes_audio" class="form-control" type="file" accept="audio/*">
                             <div class="form-text">Record a voice note or upload an audio file.</div>
                         </div>
 
                         <div class="d-grid gap-2 mt-4">
-                            <button type="submit" class="btn btn-success field-submit">
+                            <button type="submit" {% if not batches %}disabled{% endif %} class="btn btn-success field-submit">
                                 <i class="bi bi-check-circle me-2"></i>Send
                                 <span class="luganda text-white">Sindika</span>
                             </button>
@@ -205,19 +132,24 @@
 
 {% block extra_js %}
 <script>
-document.querySelectorAll('.task-photo').forEach((input) => {
-    const checkbox = document.getElementById(input.dataset.taskCheckbox);
-    if (!checkbox) return;
+const tasks = Array.from(document.querySelectorAll('.cleaning-task input[type="checkbox"]'));
 
-    function syncPhotoField() {
-        input.disabled = !checkbox.checked;
-        input.required = checkbox.checked;
-        if (!checkbox.checked) input.value = '';
-    }
+function syncCleaningTasks() {
+    const hasTask = tasks.some(task => task.checked);
+    tasks.forEach((task, index) => {
+        task.setCustomValidity(!hasTask && index === 0 ? 'Tick at least one cleaning task.' : '');
+        const evidence = task.closest('.cleaning-task').querySelector('.task-evidence');
+        const photos = evidence.querySelector('input');
+        evidence.hidden = !task.checked;
+        photos.disabled = !task.checked;
+        photos.required = task.checked;
+        if (!task.checked) photos.value = '';
+    });
+}
 
-    checkbox.addEventListener('change', syncPhotoField);
-    syncPhotoField();
-});
+tasks.forEach(task => task.addEventListener('change', syncCleaningTasks));
+window.addEventListener('pageshow', syncCleaningTasks);
+syncCleaningTasks();
 
 document.querySelectorAll('.js-confirm-submit').forEach((form) => {
     form.addEventListener('submit', (event) => {
@@ -235,6 +167,8 @@ document.querySelectorAll('.js-confirm-submit').forEach((form) => {
     const preview = document.getElementById('audioPreview');
 
     if (!startButton || !stopButton || !audioInput || !navigator.mediaDevices || !window.MediaRecorder) {
+        if (startButton) startButton.hidden = true;
+        if (stopButton) stopButton.hidden = true;
         if (status) status.textContent = 'Upload audio if recording is not available.';
         return;
     }
