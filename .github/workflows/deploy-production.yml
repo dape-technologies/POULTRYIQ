@@ -6,6 +6,15 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      operation:
+        description: Production operation
+        required: true
+        default: deploy
+        type: choice
+        options:
+          - deploy
+          - diagnose-media
 
 permissions:
   contents: read
@@ -40,7 +49,7 @@ jobs:
           python manage.py makemigrations --check --dry-run
 
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.operation == 'deploy')
     needs: test
     runs-on: ubuntu-latest
     environment:
@@ -71,3 +80,45 @@ jobs:
         run: |
           remote_command=$(printf 'bash -s -- %q %q' "$APP_PATH" "$VENV_PYTHON")
           ssh -i ~/.ssh/namecheap -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" "$remote_command" < scripts/deploy_namecheap.sh
+
+  diagnose-media:
+    if: github.event_name == 'workflow_dispatch' && inputs.operation == 'diagnose-media'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.PRODUCTION_URL }}
+    steps:
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.NAMECHEAP_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.NAMECHEAP_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/namecheap
+          chmod 600 ~/.ssh/namecheap
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Inspect production cleaning evidence metadata
+        env:
+          SSH_HOST: ${{ vars.NAMECHEAP_HOST }}
+          SSH_PORT: ${{ vars.NAMECHEAP_PORT }}
+          SSH_USER: ${{ vars.NAMECHEAP_USER }}
+          APP_PATH: ${{ vars.NAMECHEAP_APP_PATH }}
+          VENV_PYTHON: ${{ vars.NAMECHEAP_VENV_PYTHON }}
+        run: |
+          remote_command=$(printf 'bash -s -- %q %q' "$APP_PATH" "$VENV_PYTHON")
+          ssh -i ~/.ssh/namecheap -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" "$remote_command" <<'REMOTE'
+          set -euo pipefail
+          APP_PATH="$1"
+          VENV_PYTHON="$2"
+          cd "$APP_PATH"
+          "$VENV_PYTHON" manage.py shell -c "from datetime import date; from pathlib import Path; from django.conf import settings; from poultry.models import CleaningRecord; records=CleaningRecord.objects.filter(record_date=date(2026, 10, 28)).prefetch_related('photos').order_by('created_at'); print('MEDIA_ROOT=', settings.MEDIA_ROOT); print('CLEANING_RECORDS=', [(r.pk, r.created_at.isoformat(), [(p.pk, p.task_key, p.image.name, Path(p.image.path).exists()) for p in r.photos.all()]) for r in records])"
+          for candidate in "$HOME/poultryiq-data/media" "$HOME/public_html/media" "$HOME/poultryiq.farm/media"; do
+            if [ -e "$candidate" ] || [ -L "$candidate" ]; then
+              stat -c 'MEDIA_PATH=%N TYPE=%F' "$candidate"
+            else
+              printf 'MEDIA_PATH=%s STATUS=missing\n' "$candidate"
+            fi
+          done
+          REMOTE

@@ -19,21 +19,10 @@
 
                 <div class="card-body">
 
-                    <form method="POST" class="field-form js-confirm-submit" data-confirm-message="Send this egg record? / Osindike ekiwandiiko ky'amagi?" novalidate>
+                    <form method="POST" class="field-form js-confirm-submit" data-confirm-message="Send this egg record? / Osindike ekiwandiiko ky'amagi?">
                         {% csrf_token %}
 
-                        <div class="mb-3">
-                            <label for="batch" class="form-label">
-                                <i class="bi bi-house-door me-2"></i>House
-                                <span class="luganda">Ennyumba</span>
-                            </label>
-                            <select id="batch" name="batch" class="form-select" required>
-                                <option value="">-- Choose house --</option>
-                                {% for batch in batches %}
-                                <option value="{{ batch.pk }}" {% if batches|length == 1 %}selected{% endif %}>{{ batch.house.name|default:batch.house.house_code }} - {{ batch.batch_code }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
+                        {% include "includes/house_picker.html" with choices=batches field="batch" only %}
 
                         <div class="mb-3">
                             <label for="total_eggs" class="form-label">
@@ -93,7 +82,7 @@
                         </div>
 
                         <div class="d-grid gap-2 mt-4">
-                            <button type="submit" class="btn btn-primary field-submit">
+                            <button type="submit" {% if not batches %}disabled{% endif %} class="btn btn-primary field-submit">
                                 <i class="bi bi-check-circle me-2"></i>Send
                                 <span class="luganda text-white">Sindika</span>
                             </button>

@@ -1,0 +1,22 @@
+<fieldset class="mb-3 house-picker">
+    <legend class="form-label">Choose house <span class="luganda">Ennyumba</span></legend>
+    <div class="house-options">
+        {% for item in choices %}
+        <label class="field-choice">
+            <input type="radio" name="{{ field }}" value="{{ item.pk }}" required
+                   {% if field == "batch" %}data-house="{{ item.house_id }}"{% endif %}
+                   {% if choices|length == 1 %}checked{% endif %}>
+            <span>
+                {% if field == "batch" %}
+                    {{ item.house.name|default:item.house.house_code }}
+                    <small>{{ item.batch_code }}</small>
+                {% else %}
+                    {{ item.name|default:item.house_code }}
+                {% endif %}
+            </span>
+        </label>
+        {% empty %}
+        <p class="form-text">No houses available. Check your house assignments with your supervisor.</p>
+        {% endfor %}
+    </div>
+</fieldset>

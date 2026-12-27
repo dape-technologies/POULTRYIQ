@@ -15,18 +15,10 @@
                     <span class="luganda">Foomu y'enkoko ezifudde</span>
                 </div>
                 <div class="card-body">
-                    <form method="POST" class="field-form js-confirm-submit" data-confirm-message="Send this dead bird record? / Osindike ekiwandiiko ky'enkoko ezifudde?" novalidate enctype="multipart/form-data">
+                    <form method="POST" class="field-form js-confirm-submit" data-confirm-message="Send this dead bird record? / Osindike ekiwandiiko ky'enkoko ezifudde?" enctype="multipart/form-data">
                         {% csrf_token %}
 
-                        <div class="mb-3">
-                            <label for="batch" class="form-label">House <span class="luganda">Ennyumba</span></label>
-                            <select id="batch" name="batch" class="form-select" required>
-                                <option value="">-- Choose house --</option>
-                                {% for batch in batches %}
-                                <option value="{{ batch.pk }}" {% if batches|length == 1 %}selected{% endif %}>{{ batch.house.name|default:batch.house.house_code }} - {{ batch.batch_code }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
+                        {% include "includes/house_picker.html" with choices=batches field="batch" only %}
 
                         <div class="mb-3">
                             <label for="count" class="form-label">How many died? <span class="luganda">Zifudde mmeka?</span></label>

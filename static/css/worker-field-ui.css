@@ -767,6 +767,104 @@
     font-size: 1.05rem;
 }
 
+.field-form .form-select {
+    padding-right: 2.75rem;
+}
+
+.house-options {
+    display: grid;
+    gap: 0.5rem;
+    max-height: 18rem;
+    overflow-y: auto;
+    padding: 3px;
+}
+
+.field-form .field-choice {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin: 0;
+    padding: 0.8rem;
+    border: 1px solid var(--worker-line);
+    border-radius: 10px;
+    color: var(--worker-ink);
+    background-color: var(--worker-surface);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.field-choice small {
+    display: block;
+    color: var(--worker-muted);
+    font-weight: 500;
+}
+
+.field-choice input {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: 0;
+    accent-color: #24588f;
+    cursor: pointer;
+}
+
+.field-choice input[type="checkbox"] {
+    appearance: none;
+    width: 2rem;
+    height: 2rem;
+    border: 3px solid var(--worker-green-strong);
+    border-radius: 0.4rem;
+    background: var(--worker-surface);
+    display: grid;
+    place-content: center;
+}
+
+.field-choice input[type="checkbox"]:checked {
+    background: #24588f;
+}
+
+.field-choice input[type="checkbox"]:checked::after {
+    content: "";
+    width: 0.6rem;
+    height: 1.05rem;
+    border: solid white;
+    border-width: 0 3px 3px 0;
+    transform: translateY(-2px) rotate(45deg);
+}
+
+.field-form .field-choice:hover,
+.field-form .field-choice:has(:checked) {
+    background-color: var(--worker-green-soft);
+    border-color: var(--worker-green-strong);
+}
+
+.field-choice:focus-within {
+    outline: 2px solid var(--worker-green-strong);
+    outline-offset: 1px;
+}
+
+.field-form input[type="file"] {
+    min-width: 0;
+    padding: 0.35rem;
+    font-size: 1rem;
+    text-overflow: ellipsis;
+}
+
+.field-form input[type="file"]::file-selector-button {
+    margin: 0 0.5rem 0 0;
+    padding: 0.65rem;
+    border: 0;
+    border-radius: 6px;
+    background: #24588f;
+    color: white;
+    cursor: pointer;
+}
+
+.field-form input[type="file"]:enabled:hover::file-selector-button {
+    background-color: #193f69;
+}
+
 .field-form textarea.form-control {
     min-height: 104px;
 }
@@ -1052,10 +1150,6 @@ html[data-theme="dark"] .alert-success {
 
     .worker-field-page .form-text {
         line-height: 1.4;
-    }
-
-    .worker-field-page input[type="file"] {
-        padding-block: 0.75rem;
     }
 
     .action-wide {

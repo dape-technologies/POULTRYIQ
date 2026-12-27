@@ -19,21 +19,10 @@
 
                 <div class="card-body">
 
-                    <form method="POST" class="field-form js-confirm-submit" data-confirm-message="Send this feed record? / Osindike ekiwandiiko ky'emmere?" novalidate>
+                    <form method="POST" class="field-form js-confirm-submit" data-confirm-message="Send this feed record? / Osindike ekiwandiiko ky'emmere?">
                         {% csrf_token %}
 
-                        <div class="mb-3">
-                            <label for="batch" class="form-label">
-                                <i class="bi bi-house-door me-1"></i>House
-                                <span class="luganda">Ennyumba</span>
-                            </label>
-                            <select id="batch" name="batch" class="form-select" required>
-                                <option value="">-- Choose house --</option>
-                                {% for batch in batches %}
-                                <option value="{{ batch.pk }}" data-house="{{ batch.house_id }}" {% if batches|length == 1 %}selected{% endif %}>{{ batch.house.name|default:batch.house.house_code }} - {{ batch.batch_code }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
+                        {% include "includes/house_picker.html" with choices=batches field="batch" only %}
 
                         <div class="mb-3">
                             <label for="feed_mixture" class="form-label">
@@ -70,7 +59,7 @@
                         </div>
 
                         <div class="d-grid gap-2 mt-4">
-                            <button type="submit" class="btn btn-warning field-submit">
+                            <button type="submit" {% if not batches %}disabled{% endif %} class="btn btn-warning field-submit">
                                 <i class="bi bi-check-circle me-2"></i>Send
                                 <span class="luganda">Sindika</span>
                             </button>
@@ -141,14 +130,15 @@ document.querySelectorAll('.js-confirm-submit').forEach((form) => {
     });
 });
 
-const batchSelect = document.getElementById('batch');
+const batchPicker = document.querySelector('.house-picker');
 const mixtureSelect = document.getElementById('feed_mixture');
 
 function filterMixturesForHouse() {
-    if (!batchSelect || !mixtureSelect) return;
+    if (!batchPicker || !mixtureSelect) return;
 
-    const selectedBatch = batchSelect.value || '';
-    const selectedHouse = batchSelect.selectedOptions[0]?.dataset.house || '';
+    const batch = batchPicker.querySelector('input:checked');
+    const selectedBatch = batch?.value || '';
+    const selectedHouse = batch?.dataset.house || '';
     Array.from(mixtureSelect.options).forEach((option) => {
         if (!option.value) {
             option.hidden = false;
@@ -166,8 +156,8 @@ function filterMixturesForHouse() {
     }
 }
 
-if (batchSelect && mixtureSelect) {
-    batchSelect.addEventListener('change', filterMixturesForHouse);
+if (batchPicker && mixtureSelect) {
+    batchPicker.addEventListener('change', filterMixturesForHouse);
     filterMixturesForHouse();
 }
 </script>
