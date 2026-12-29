@@ -30,6 +30,7 @@ from .models import (
     BirdTransfer,
     HouseBirdMovement,
     MortalityCause,
+    CleaningPhoto,
     MortalityPhoto,
     MortalityRecord,
     PoultryBatch,
@@ -152,8 +153,42 @@ class SupervisorFieldOperationsTests(TestCase):
             approval = self.client.get(reverse("supapproval") + "?tab=mortality")
 
             self.assertEqual(approval.status_code, 200)
-            self.assertContains(approval, evidence.image.url)
+            url = reverse("supervisor_evidence", args=["mortality", evidence.pk])
+            self.assertContains(approval, url)
+            self.assertEqual(b"".join(self.client.get(url).streaming_content), b"photo-bytes")
+            self.client.post(reverse("sup_approve_mortality", args=[evidence.mortality_record_id]), {"action": "approve"})
+            history = self.client.get(reverse("supapproval"), {"tab": "mortality", "status": "approved"})
+            self.assertContains(history, url)
+            self.assertEqual(b"".join(self.client.get(url).streaming_content), b"photo-bytes")
             self.assertContains(approval, 'data-photo-group="mortality-')
+
+    def test_cleaning_evidence_before_and_after_approval(self):
+        with tempfile.TemporaryDirectory() as media_root, self.settings(MEDIA_ROOT=media_root):
+            self.client.post(reverse("record_cleaning"), {
+                "batch": self.assigned_batch.pk,
+                "cleaned": "on",
+                "cleaned_photos": SimpleUploadedFile("proof.jpg", b"photo", "image/jpeg"),
+                "notes_audio": SimpleUploadedFile("voice.webm", b"voice", "audio/webm"),
+            })
+            photo = CleaningPhoto.objects.get()
+            files = {
+                reverse("supervisor_evidence", args=["cleaning", photo.pk]): ("image/jpeg", b"photo"),
+                reverse("supervisor_evidence", args=["audio", photo.cleaning_record_id]): ("audio/webm", b"voice"),
+            }
+            for status in ("pending", "approved"):
+                if status == "approved":
+                    self.client.post(reverse("sup_approve_cleaning", args=[photo.cleaning_record_id]), {"action": "approve"})
+                page = self.client.get(reverse("supapproval"), {"tab": "cleaning", "status": status})
+                self.assertContains(page, "<audio controls")
+                self.assertContains(page, 'data-action="approve"', count=int(status == "pending"))
+                for url, (mime, content) in files.items():
+                    self.assertContains(page, url)
+                    response = self.client.get(url)
+                    self.assertEqual(response["Content-Type"], mime)
+                    self.assertEqual(b"".join(response.streaming_content), content)
+            self.supervisor.houses.clear()
+            for url in files:
+                self.assertEqual(self.client.get(url).status_code, 404)
 
     def test_supervisor_egg_submission_returns_to_supervisor_dashboard(self):
         response = self.client.post(

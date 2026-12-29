@@ -7,7 +7,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import Avg, Count, DecimalField, F, Max, Q, Sum, Value
 from django.db.models.functions import Coalesce
-from django.http import JsonResponse
+from django.http import FileResponse, Http404, JsonResponse
 from django.utils.timezone import is_naive, localdate, localtime, make_aware, now
 from django.views.decorators.http import require_http_methods, require_POST
 from datetime import date, timedelta
@@ -49,6 +49,7 @@ from .models import (
     CleaningRecord,
     CleaningPhoto,
     MortalityRecord,
+    MortalityPhoto,
     ApprovalStatus,
     BirdTransfer,
     HouseBirdMovement,
@@ -2728,8 +2729,44 @@ def sup_approve_mortality(request, pk):
 
 
 @supervisor_required
+def supervisor_evidence(request, kind, pk):
+    if kind == "audio":
+        model, relation, field = CleaningRecord, "", "notes_audio"
+    elif kind == "cleaning":
+        model, relation, field = CleaningPhoto, "cleaning_record__", "image"
+    elif kind == "mortality":
+        model, relation, field = MortalityPhoto, "mortality_record__", "image"
+    else:
+        raise Http404
+
+    records = _scope_to_supervisor_houses(model.objects.all(), request.user, relation + "batch__house")
+    item = get_object_or_404(records, pk=pk, **{
+        relation + "status__in": [ApprovalStatus.PENDING, ApprovalStatus.APPROVED],
+    })
+    attachment = getattr(item, field)
+    if not attachment:
+        raise Http404
+    try:
+        response = FileResponse(attachment.open("rb"))
+    except FileNotFoundError:
+        raise Http404 from None
+
+    if kind == "audio" and attachment.name.lower().endswith(".webm"):
+        response["Content-Type"] = "audio/webm"
+    if response["Content-Type"] not in {
+        "image/jpeg", "image/png", "image/webp", "image/gif", "image/avif",
+        "audio/webm", "audio/mp4", "audio/ogg", "audio/mpeg", "audio/wav", "audio/x-wav", "audio/x-m4a",
+    }:
+        response["Content-Disposition"] = "attachment"
+    response["Cache-Control"] = "private, no-store"
+    return response
+
+
+@supervisor_required
 def supapproval(request):
     tab = request.GET.get("tab", "eggs")
+    approved = request.GET.get("status") == "approved"
+    status = ApprovalStatus.APPROVED if approved else ApprovalStatus.PENDING
     role_code = _role_code(request.user)
     if role_code == "SUPERVISOR":
         assigned_houses = request.user.houses.filter(is_active=True).order_by("house_code", "name")
@@ -2738,7 +2775,7 @@ def supapproval(request):
 
     pending_eggs = _scope_to_supervisor_houses(
         egg_collection.objects.filter(
-        status=ApprovalStatus.PENDING
+            status=status
         ),
         request.user,
         "batch__house",
@@ -2746,7 +2783,7 @@ def supapproval(request):
 
     pending_feed = _scope_to_supervisor_houses(
         FeedRecord.objects.filter(
-        status=ApprovalStatus.PENDING
+            status=status
         ),
         request.user,
         "batch__house",
@@ -2754,7 +2791,7 @@ def supapproval(request):
 
     pending_cleaning = _scope_to_supervisor_houses(
         CleaningRecord.objects.filter(
-        status=ApprovalStatus.PENDING
+            status=status
         ),
         request.user,
         "batch__house",
@@ -2762,7 +2799,7 @@ def supapproval(request):
 
     pending_mortality = _scope_to_supervisor_houses(
         MortalityRecord.objects.filter(
-        status=ApprovalStatus.PENDING
+            status=status
         ),
         request.user,
         "batch__house",
@@ -2790,6 +2827,7 @@ def supapproval(request):
 
     context = {
         "tab": tab,
+        "approved": approved,
         "assigned_houses": assigned_houses,
         "assigned_houses_count": assigned_houses.count(),
         "pending_eggs": pending_eggs,

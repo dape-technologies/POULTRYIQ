@@ -187,7 +187,8 @@ document.querySelectorAll('.js-confirm-submit').forEach((form) => {
             });
             recorder.addEventListener('stop', () => {
                 const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
-                const file = new File([blob], 'cleaning-voice-note.webm', { type: blob.type });
+                const extension = { 'audio/mp4': 'm4a', 'audio/ogg': 'ogg' }[blob.type.split(';')[0]] || 'webm';
+                const file = new File([blob], 'cleaning-voice-note.' + extension, { type: blob.type });
                 const transfer = new DataTransfer();
                 transfer.items.add(file);
                 audioInput.files = transfer.files;

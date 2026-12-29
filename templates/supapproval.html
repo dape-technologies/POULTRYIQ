@@ -6,8 +6,8 @@
 
 <div class="d-flex align-items-center justify-content-between mb-4">
     <div>
-        <h4 class="fw-bold mb-1"><i class="bi bi-clipboard-check me-2 text-primary"></i>Pending Approvals</h4>
-        <small class="text-muted">Review and approve worker submissions</small>
+        <h4 class="fw-bold mb-1"><i class="bi bi-clipboard-check me-2 text-primary"></i>{% if approved %}Approved submissions{% else %}Pending Approvals{% endif %}</h4>
+        <small class="text-muted">{% if approved %}View records and their evidence{% else %}Review and approve worker submissions{% endif %}</small>
     </div>
     <a href="{% url 'supdash' %}" class="btn btn-light fw-semibold">
         <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
@@ -32,28 +32,33 @@
     </div>
 </div>
 
+<div class="btn-group mb-3" role="group" aria-label="Submission status">
+    <a href="?tab={{ tab|urlencode }}" class="btn btn-outline-primary{% if not approved %} active{% endif %}">Pending</a>
+    <a href="?tab={{ tab|urlencode }}&amp;status=approved" class="btn btn-outline-primary{% if approved %} active{% endif %}">Approved</a>
+</div>
+
 <!-- Tab Nav -->
 <ul class="nav nav-tabs mb-0" id="approvalTabs">
     <li class="nav-item">
-        <a class="nav-link {% if tab == 'eggs' %}active{% endif %}" href="{% url 'supapproval' %}?tab=eggs">
+        <a class="nav-link {% if tab == 'eggs' %}active{% endif %}" href="{% url 'supapproval' %}?tab=eggs{% if approved %}&amp;status=approved{% endif %}">
             <i class="bi bi-egg me-1"></i>Eggs
             {% if pending_eggs_count > 0 %}<span class="badge bg-warning text-dark ms-1">{{ pending_eggs_count }}</span>{% endif %}
         </a>
     </li>
     <li class="nav-item">
-        <a class="nav-link {% if tab == 'feed' %}active{% endif %}" href="{% url 'supapproval' %}?tab=feed">
+        <a class="nav-link {% if tab == 'feed' %}active{% endif %}" href="{% url 'supapproval' %}?tab=feed{% if approved %}&amp;status=approved{% endif %}">
             <i class="bi bi-bag-fill me-1"></i>Feed
             {% if pending_feed_count > 0 %}<span class="badge bg-warning text-dark ms-1">{{ pending_feed_count }}</span>{% endif %}
         </a>
     </li>
     <li class="nav-item">
-        <a class="nav-link {% if tab == 'cleaning' %}active{% endif %}" href="{% url 'supapproval' %}?tab=cleaning">
+        <a class="nav-link {% if tab == 'cleaning' %}active{% endif %}" href="{% url 'supapproval' %}?tab=cleaning{% if approved %}&amp;status=approved{% endif %}">
             <i class="bi bi-broom me-1"></i>Cleaning
             {% if pending_cleaning_count > 0 %}<span class="badge bg-warning text-dark ms-1">{{ pending_cleaning_count }}</span>{% endif %}
         </a>
     </li>
     <li class="nav-item">
-        <a class="nav-link {% if tab == 'mortality' %}active{% endif %}" href="{% url 'supapproval' %}?tab=mortality">
+        <a class="nav-link {% if tab == 'mortality' %}active{% endif %}" href="{% url 'supapproval' %}?tab=mortality{% if approved %}&amp;status=approved{% endif %}">
             <i class="bi bi-heartbreak me-1"></i>Mortality
             {% if pending_mortality_count > 0 %}<span class="badge bg-danger ms-1">{{ pending_mortality_count }}</span>{% endif %}
         </a>
@@ -76,7 +81,7 @@
                         <th>Broken</th>
                         <th>Avg Weight</th>
                         <th>Notes</th>
-                        <th class="text-center">Actions</th>
+                        <th class="text-center">{% if approved %}Approved on{% else %}Actions{% endif %}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -109,6 +114,9 @@
                         </td>
                         <td><small class="text-muted">{{ rec.notes|default:"-"|truncatechars:40 }}</small></td>
                         <td>
+                            {% if approved %}
+                            {{ rec.reviewed_at|date:"M j, Y H:i"|default:"—" }}
+                            {% else %}
                             <div class="d-flex gap-2 justify-content-center">
                                 <button class="btn btn-success btn-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#approveModal" 
                                     data-action="approve" data-url="{% url 'sup_approve_eggs' rec.pk %}" data-label="egg collection on {{ rec.collection_date }}">
@@ -119,12 +127,13 @@
                                     <i class="bi bi-x-lg"></i> Reject
                                 </button>
                             </div>
+                            {% endif %}
                         </td>
                     </tr>
                     {% empty %}
                     <tr><td colspan="8" class="text-center text-muted py-5">
                         <i class="bi bi-check-circle-fill text-success fs-3 d-block mb-2"></i>
-                        No pending egg submissions — all caught up!
+                        No {% if approved %}approved{% else %}pending{% endif %} egg submissions.
                     </td></tr>
                     {% endfor %}
                 </tbody>
@@ -145,7 +154,7 @@
                         <th>Qty (kg)</th>
                         <th>Time Given</th>
                         <th>Notes</th>
-                        <th class="text-center">Actions</th>
+                        <th class="text-center">{% if approved %}Approved on{% else %}Actions{% endif %}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -172,6 +181,9 @@
                         <td>{{ rec.time_given|default:"-" }}</td>
                         <td><small class="text-muted">{{ rec.notes|default:"-"|truncatechars:30 }}</small></td>
                         <td>
+                            {% if approved %}
+                            {{ rec.reviewed_at|date:"M j, Y H:i"|default:"—" }}
+                            {% else %}
                             <div class="d-flex gap-2 justify-content-center">
                                 <button class="btn btn-success btn-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#approveModal"
                                     data-action="approve" data-url="{% url 'sup_approve_feed' rec.pk %}" data-label="feed record on {{ rec.record_date }}">
@@ -182,12 +194,13 @@
                                     <i class="bi bi-x-lg"></i> Reject
                                 </button>
                             </div>
+                            {% endif %}
                         </td>
                     </tr>
                     {% empty %}
                     <tr><td colspan="8" class="text-center text-muted py-5">
                         <i class="bi bi-check-circle-fill text-success fs-3 d-block mb-2"></i>
-                        No pending feed submissions — all caught up!
+                        No {% if approved %}approved{% else %}pending{% endif %} feed submissions.
                     </td></tr>
                     {% endfor %}
                 </tbody>
@@ -207,7 +220,7 @@
                         <th>Tasks Completed</th>
                         <th>Notes</th>
                         <th>Evidence</th>
-                        <th class="text-center">Actions</th>
+                        <th class="text-center">{% if approved %}Approved on{% else %}Actions{% endif %}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -245,25 +258,28 @@
                             <div class="photo-thumbnail-group" aria-label="{{ rec.photos.count }} cleaning evidence photo{{ rec.photos.count|pluralize }}">
                                 {% for photo in rec.photos.all %}
                                 <button type="button" class="photo-thumbnail" data-photo-preview
-                                        data-photo-src="{{ photo.image.url }}"
+                                        data-photo-src="{% url 'supervisor_evidence' 'cleaning' photo.pk %}"
                                         data-photo-group="cleaning-{{ rec.pk }}"
                                         data-photo-title="Cleaning evidence{% if photo.task_key %}: {{ photo.task_key|capfirst }}{% endif %}"
                                         aria-label="Enlarge cleaning evidence photo {{ forloop.counter }} of {{ rec.photos.count }}">
-                                    <img src="{{ photo.image.url }}" alt="Cleaning evidence photo {{ forloop.counter }}" loading="lazy">
+                                    <img src="{% url 'supervisor_evidence' 'cleaning' photo.pk %}" alt="Cleaning evidence photo {{ forloop.counter }}" loading="lazy">
                                 </button>
                                 {% endfor %}
                             </div>
                             {% endif %}
                             {% if rec.notes_audio %}
-                            <a href="{{ rec.notes_audio.url }}" class="small d-inline-block mt-1" target="_blank" rel="noopener">
-                                <i class="bi bi-volume-up me-1"></i>Voice note
-                            </a>
+                            {% url 'supervisor_evidence' 'audio' rec.pk as voice_url %}
+                            <audio controls preload="none" class="d-block mt-2" aria-label="Cleaning voice note" src="{{ voice_url }}"></audio>
+                            <a href="{{ voice_url }}" download class="small">Download voice note</a>
                             {% endif %}
                             {% if not rec.photos.all and not rec.notes_audio %}
                             <span class="evidence-empty" aria-label="No evidence attached">—</span>
                             {% endif %}
                         </td>
                         <td>
+                            {% if approved %}
+                            {{ rec.reviewed_at|date:"M j, Y H:i"|default:"—" }}
+                            {% else %}
                             <div class="d-flex gap-2 justify-content-center">
                                 <button class="btn btn-success btn-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#approveModal"
                                     data-action="approve" data-url="{% url 'sup_approve_cleaning' rec.pk %}" data-label="cleaning record on {{ rec.record_date }}">
@@ -274,12 +290,13 @@
                                     <i class="bi bi-x-lg"></i> Reject
                                 </button>
                             </div>
+                            {% endif %}
                         </td>
                     </tr>
                     {% empty %}
                     <tr><td colspan="7" class="text-center text-muted py-5">
                         <i class="bi bi-check-circle-fill text-success fs-3 d-block mb-2"></i>
-                        No pending cleaning submissions — all caught up!
+                        No {% if approved %}approved{% else %}pending{% endif %} cleaning submissions.
                     </td></tr>
                     {% endfor %}
                 </tbody>
@@ -300,7 +317,7 @@
                         <th>Cause</th>
                         <th>Notes</th>
                         <th>Evidence</th>
-                        <th class="text-center">Actions</th>
+                        <th class="text-center">{% if approved %}Approved on{% else %}Actions{% endif %}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -325,11 +342,11 @@
                             <div class="photo-thumbnail-group" aria-label="{{ rec.photos.count }} mortality evidence photo{{ rec.photos.count|pluralize }}">
                                 {% for photo in rec.photos.all %}
                                 <button type="button" class="photo-thumbnail" data-photo-preview
-                                        data-photo-src="{{ photo.image.url }}"
+                                        data-photo-src="{% url 'supervisor_evidence' 'mortality' photo.pk %}"
                                         data-photo-group="mortality-{{ rec.pk }}"
                                         data-photo-title="Mortality evidence for {{ rec.batch.batch_code }}"
                                         aria-label="Enlarge mortality evidence photo {{ forloop.counter }} of {{ rec.photos.count }}">
-                                    <img src="{{ photo.image.url }}" alt="Mortality evidence photo {{ forloop.counter }}" loading="lazy">
+                                    <img src="{% url 'supervisor_evidence' 'mortality' photo.pk %}" alt="Mortality evidence photo {{ forloop.counter }}" loading="lazy">
                                 </button>
                                 {% endfor %}
                             </div>
@@ -338,6 +355,9 @@
                             {% endif %}
                         </td>
                         <td>
+                            {% if approved %}
+                            {{ rec.reviewed_at|date:"M j, Y H:i"|default:"—" }}
+                            {% else %}
                             <div class="d-flex gap-2 justify-content-center">
                                 <button class="btn btn-success btn-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#approveModal"
                                     data-action="approve" data-url="{% url 'sup_approve_mortality' rec.pk %}" data-label="mortality report on {{ rec.record_date }}">
@@ -348,12 +368,13 @@
                                     <i class="bi bi-x-lg"></i> Reject
                                 </button>
                             </div>
+                            {% endif %}
                         </td>
                     </tr>
                     {% empty %}
                     <tr><td colspan="8" class="text-center text-muted py-5">
                         <i class="bi bi-check-circle-fill text-success fs-3 d-block mb-2"></i>
-                        No pending mortality reports — all caught up!
+                        No {% if approved %}approved{% else %}pending{% endif %} mortality reports.
                     </td></tr>
                     {% endfor %}
                 </tbody>
@@ -366,6 +387,7 @@
 {% include "partials/pagination.html" %}
 {% endif %}
 
+{% if not approved %}
 <!-- Approve / Reject Modal -->
 <div class="modal fade" id="approveModal" tabindex="-1" aria-labelledby="modalTitle" aria-describedby="modalBody">
     <div class="modal-dialog modal-dialog-centered">
@@ -379,6 +401,7 @@
                 </div>
                 <div class="modal-body">
                     <p id="modalBody" class="mb-3"></p>
+                    <div id="reviewEvidence" class="mb-3"></div>
                     <div class="mb-3">
                         <label for="reviewNotes" class="form-label fw-semibold">
                             Review notes <span class="text-muted fw-normal" id="reviewNotesRequirement">(optional for approval)</span>
@@ -396,12 +419,37 @@
     </div>
 </div>
 
-{% block extra_js %}
+
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const modal = document.getElementById('approveModal');
+    const evidence = document.getElementById('reviewEvidence');
+    modal.addEventListener('hidden.bs.modal', () => {
+        evidence.querySelector('audio')?.pause();
+        evidence.replaceChildren();
+    });
     modal.addEventListener('show.bs.modal', function (event) {
         const btn = event.relatedTarget;
+        const cell = btn.closest('tr').querySelector('.evidence-cell');
+        if (cell) {
+            cell.querySelectorAll('img').forEach(photo => {
+                const link = document.createElement('a');
+                link.href = photo.src;
+                link.target = '_blank';
+                link.rel = 'noopener';
+                const image = photo.cloneNode();
+                image.className = 'img-fluid rounded mb-2';
+                link.append(image);
+                evidence.append(link);
+            });
+            const audio = cell.querySelector('audio');
+            if (audio) {
+                audio.pause();
+                const player = audio.cloneNode();
+                player.classList.add('w-100');
+                evidence.append(player, cell.querySelector('a[download]').cloneNode(true));
+            }
+        }
         const action = btn.getAttribute('data-action');
         const url = btn.getAttribute('data-url');
         const label = btn.getAttribute('data-label');
@@ -437,5 +485,5 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 
-{% endblock extra_js %}
+{% endif %}
 {% endblock %}
